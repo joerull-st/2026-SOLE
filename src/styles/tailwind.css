@@ -87,6 +87,7 @@
 
   /* Sole of an Athlete palette, sampled from the hero collage */
   --color-sole-ink: #1f200d;
+  --color-sole-neutral: #6b6b6b; /* demo stand-in for the athlete accents */
   --color-sole-blue: #1d5f86;
   --color-sole-green: #2b7d55;
   --color-sole-rust: #b4532a;

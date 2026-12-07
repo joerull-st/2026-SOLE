@@ -88,10 +88,10 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
   </GridRow>
 </Grid>
 
-<!-- index band: a warm neutral, distinct from the athlete colors -->
-<section
-  class="border-y-2 border-[color-mix(in_srgb,var(--color-sole-ink)_24%,white)] bg-[color-mix(in_srgb,var(--color-sole-ink)_6%,white)] py-16 md:py-24"
->
+<!-- index: sits on the white page for now (was a light gray band with a
+     top rule: border-t-2 border-[color-mix(in_srgb,var(--color-sole-neutral)_28%,white)]
+     bg-[color-mix(in_srgb,var(--color-sole-neutral)_8%,white)]) -->
+<section class="pb-16 md:pb-24">
   <Grid>
     <GridRow>
       <AthleteIndex {athletes} />
@@ -100,18 +100,23 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
 </section>
 
 {#each athletes as athlete, i}
-  <!-- full-width band per athlete, washed in that athlete's accent color,
-       with a rule between bands -->
+  <!-- full-width band per athlete, faintly tinted with the color of their
+       portrait backdrop. Each band's top rule takes its own color (the last
+       band also closes with one) -->
   <section
     id="athlete-{i + 1}"
-    class="scroll-mt-12 border-b-2 border-[color-mix(in_srgb,var(--color-sole-ink)_24%,white)] bg-[color-mix(in_srgb,var(--accent)_10%,white)] py-24 md:py-36"
+    class="scroll-mt-12 border-t-2 {i === athletes.length - 1 ? 'border-b-2' : ''} border-[color-mix(in_srgb,var(--accent)_30%,white)] bg-[color-mix(in_srgb,var(--accent)_15%,white)] py-24 md:py-36"
     style="--accent: {athlete.accent}"
   >
-    <Grid>
-      <GridRow>
-        <Vignette {athlete} index={i} mirrored={i % 2 === 1} />
-      </GridRow>
-    </Grid>
+    <!-- modules run wider than the 1080px article column on big screens so
+         the diptych can grow -->
+    <div class="mx-auto w-full max-w-[1400px] px-4 md:px-6 lg:px-10">
+      <Vignette
+        {athlete}
+        index={i}
+        mirrored={i % 2 === 1}
+      />
+    </div>
   </section>
 {/each}
 

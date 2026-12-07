@@ -1,14 +1,18 @@
 <!--
 @component
 ### Vignette component
-One athlete in the Sole of an Athlete package: a studio portrait paired with a
-close-up of their footwear, plus name, sport, school and a brief description of
-the footwear.
+One athlete in the Sole of an Athlete package: a diptych of the studio portrait
+and a close-up of their footwear, side by side at the same height, plus name,
+school, sport, year and a description of the footwear.
 
-Tapping the portrait swaps it for the athlete's video interview in the same
-frame, with sound and captions. The portrait and the interview need matching
-lighting and pose so the swap reads as the photo coming to life. When the clip
-ends (or is tapped again and finishes), the frame returns to the portrait.
+The two panels act as one control. Hovering either one closes the gap between
+them so they read as a single frame; clicking or tapping either one plays the
+athlete's interview across the full width of both, with sound and captions.
+Hover alone can't start the video because browsers block audio without a click
+or tap. When the clip ends, the frame splits back into the two photos.
+
+The combined frame is 8:5 (two 4:5 panels), so a landscape interview fills it
+with only a slight crop at the sides.
 
 The video's sources only mount once the reader taps, so six vignettes don't
 preload six interviews.
@@ -16,8 +20,10 @@ preload six interviews.
 #### Properties
 - athlete: Athlete (see src/data/athletes.js)
 - index: number — position in the package; drives the "01" label
-- mirrored: boolean — puts the photos on the right and text on the left
-  (tablet and desktop) and flips which corner the footwear overlaps
+- dark: boolean — white text and lightened accents for a dark band
+- mirrored: boolean — on wide screens, text on the left (portrait always
+  stays left of the footwear).
+  Below 1160px the diptych stacks full width above the text.
 
 #### Example
 ```svelte
@@ -28,8 +34,8 @@ preload six interviews.
 -->
 
 <script>
-  /** @type {{ athlete: import("../../data/athletes.js").Athlete; index?: number; mirrored?: boolean }} */
-  let { athlete, index = 0, mirrored = false } = $props();
+  /** @type {{ athlete: import("../../data/athletes.js").Athlete; index?: number; mirrored?: boolean; dark?: boolean }} */
+  let { athlete, index = 0, mirrored = false, dark = false } = $props();
 
   /** @type {HTMLVideoElement | null} */
   let video = $state(null);
@@ -87,127 +93,137 @@ preload six interviews.
 </script>
 
 <article
-  class="grid grid-cols-1 items-end gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-0"
+  class="grid grid-cols-1 items-center gap-x-10 gap-y-10 lg:grid-cols-12 lg:gap-y-0"
   aria-labelledby="athlete-{index}-name"
-  style="--accent: {athlete.accent}"
+  style="--accent: {athlete.accent}; --accent-text: {dark
+    ? `color-mix(in srgb, ${athlete.accent} 45%, white)`
+    : athlete.accent}"
 >
-  <!-- photo pairing -->
-  <div
-    class="relative md:col-span-7 md:row-start-1 {mirrored
-      ? 'md:col-start-6'
-      : 'md:col-start-1'}"
+  <!-- diptych: portrait + footwear, merging into one video frame -->
+  <button
+    type="button"
+    onclick={toggle}
+    class="group relative block aspect-[8/5] w-full cursor-pointer lg:col-span-8 lg:row-start-1 {mirrored
+      ? 'lg:col-start-5'
+      : 'lg:col-start-1'}"
+    aria-label={isActive && !isPaused
+      ? `Pause interview with ${athlete.name}`
+      : `Play interview with ${athlete.name}`}
   >
-    <button
-      type="button"
-      onclick={toggle}
-      class="group relative block aspect-[4/5] w-[78%] cursor-pointer overflow-hidden bg-[color-mix(in_srgb,var(--accent)_30%,white)] {mirrored
-        ? 'ml-auto'
-        : ''}"
-      aria-label={isActive && !isPaused
-        ? `Pause interview with ${athlete.name}`
-        : `Play interview with ${athlete.name}`}
-    >
-      {#if athlete.portrait}
-        <img
-          src={athlete.portrait}
-          alt={athlete.portraitAlt ?? ""}
-          class="absolute inset-0 h-full w-full object-cover"
-        />
-      {:else}
-        <span
-          class="font-utility-label-reg-caps-02 absolute inset-0 flex items-center justify-center text-(--accent)"
-          >Studio portrait</span
-        >
-      {/if}
-
-      {#if isActive && source}
-        <!-- svelte-ignore a11y_media_has_caption -->
-        <video
-          bind:this={video}
-          bind:paused={isPaused}
-          bind:currentTime
-          onended={reset}
-          playsinline
-          preload="auto"
-          class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {isPaused &&
-          currentTime === 0
-            ? 'opacity-0'
-            : 'opacity-100'}"
-        >
-          <source src={source} type="video/mp4" />
-        </video>
-      {/if}
-
-      {#if activeCaption && !isPaused}
-        <span
-          class="font-utility-body-reg-03 absolute inset-x-4 top-4 rounded bg-black/70 px-3 py-2 text-left text-white"
-          >{activeCaption}</span
-        >
-      {/if}
-
-      {#if !isActive || isPaused}
-        <span
-          class="font-utility-label-bold-caps-02 absolute top-4 flex items-center gap-2 rounded-full bg-(--accent) px-3 py-2 text-white transition-transform group-hover:scale-105 {mirrored
-            ? 'right-4'
-            : 'left-4'}"
-        >
-          <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"
-            ><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg
-          >
-          {isActive ? "Resume" : "Watch"}
-        </span>
-      {/if}
-    </button>
-
-    <!-- footwear overlaps the portrait's lower corner at a slight tilt, like the
-         hero collage's panels, and shrinks toward its outer corner while the
-         interview plays so it doesn't cover the video -->
     <div
-      class="absolute -bottom-12 aspect-square w-[46%] bg-[color-mix(in_srgb,var(--accent)_16%,white)] shadow-lg ring-8 ring-white transition-transform duration-500 ease-out motion-reduce:transition-none {mirrored
-        ? 'left-0 origin-bottom-left rotate-2'
-        : 'right-0 origin-bottom-right -rotate-2'} {isActive && !isPaused
-        ? 'scale-50'
-        : 'scale-100'}"
+      class="absolute inset-0 flex transition-[gap] duration-300 ease-out motion-reduce:transition-none {isActive ? 'gap-0' : 'gap-3 group-hover:gap-0 group-focus-visible:gap-0'}"
     >
-      {#if athlete.shoe}
-        <img
-          src={athlete.shoe}
-          alt={athlete.shoeAlt ?? ""}
-          class="h-full w-full object-cover"
-        />
-      {:else}
-        <span
-          class="font-utility-label-reg-caps-02 flex h-full items-center justify-center text-(--accent)"
-          >Footwear</span
-        >
-      {/if}
+      <div
+        class="relative flex-1 overflow-hidden bg-[color-mix(in_srgb,var(--accent)_30%,white)]"
+      >
+        {#if athlete.portrait}
+          <img
+            src={athlete.portrait}
+            alt={athlete.portraitAlt ?? ""}
+            class="h-full w-full object-cover"
+          />
+        {:else}
+          <span
+            class="font-utility-label-reg-caps-02 absolute inset-0 flex items-end justify-center pb-4 text-(--accent)"
+            >Studio portrait</span
+          >
+        {/if}
+      </div>
+      <div
+        class="relative flex-1 overflow-hidden bg-[color-mix(in_srgb,var(--accent)_16%,white)]"
+      >
+        {#if athlete.shoe}
+          <img
+            src={athlete.shoe}
+            alt={athlete.shoeAlt ?? ""}
+            class="h-full w-full object-cover"
+          />
+        {:else}
+          <span
+            class="font-utility-label-reg-caps-02 absolute inset-0 flex items-end justify-center pb-4 text-(--accent)"
+            >Footwear</span
+          >
+        {/if}
+      </div>
     </div>
-  </div>
+
+    {#if isActive && source}
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={video}
+        bind:paused={isPaused}
+        bind:currentTime
+        onended={reset}
+        playsinline
+        preload="auto"
+        class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {isPaused &&
+        currentTime === 0
+          ? 'opacity-0'
+          : 'opacity-100'}"
+      >
+        <source src={source} type="video/mp4" />
+      </video>
+    {/if}
+
+    {#if activeCaption && !isPaused}
+      <span
+        class="font-utility-body-reg-03 absolute inset-x-4 bottom-4 mx-auto w-fit max-w-[90%] rounded bg-black/70 px-3 py-2 text-center text-white"
+        >{activeCaption}</span
+      >
+    {/if}
+
+    {#if !isActive || isPaused}
+      <!-- play cue sits on the seam between the two panels. Before playback it
+           fades and scales in on hover/focus, in step with the panels closing
+           up; touch screens (no hover) always show it. Paused, it stays up. -->
+      <span
+        class="font-utility-label-bold-caps-02 absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none {isActive
+          ? 'opacity-100'
+          : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100'}"
+      >
+        <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"
+          ><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg
+        >
+        {isActive ? "Resume" : "Watch"}
+      </span>
+    {/if}
+  </button>
 
   <!-- athlete details -->
   <div
-    class="md:col-span-5 md:row-start-1 md:pb-16 {mirrored
-      ? 'md:col-start-1 md:text-right'
-      : 'md:col-start-8'}"
+    class="max-w-[640px] lg:col-span-4 lg:row-start-1 lg:max-w-none {mirrored
+      ? 'lg:col-start-1 lg:text-right'
+      : 'lg:col-start-9'}"
   >
-    <p class="font-editorial-number-01 text-(--accent)">{number}</p>
+    <!-- number label hidden for now:
+    <p class="font-editorial-number-01 text-(--accent-text)">{number}</p>
+    -->
     <h2
       id="athlete-{index}-name"
-      class="font-editorial-non-news-heading-02 mt-2 text-text-primary"
+      class="font-editorial-non-news-heading-02 font-publico-headline-medium! text-(--accent-text)"
     >
       {athlete.name}
     </h2>
-    <p class="font-utility-label-bold-caps-02 mt-3 text-text-secondary">
-      {athlete.school} · {athlete.sport}{athlete.grade
-        ? ` · ${athlete.grade}`
-        : ""}
+    <p
+      class="font-utility-label-reg-caps-02 mt-1.5 {dark
+        ? 'text-white/70'
+        : 'text-text-secondary'}"
+    >
+      {athlete.grade ? `${athlete.grade} · ` : ""}{athlete.school}
+      <!-- sport hidden in the modules for now; still shown in the index -->
+      <!-- <br />{athlete.sport} -->
     </p>
-    <p class="font-utility-label-bold-caps-02 mt-6 text-(--accent)">
-      {athlete.footwear}
+    <p class="font-utility-label-bold-caps-01 mt-6 mb-2 text-(--accent-text)">
+      <!-- "\n" in the data is a break on wide screens only; elsewhere a space -->
+      {#each athlete.footwear.split("\n") as line, l}{#if l > 0}{" "}<br
+            class="hidden lg:inline"
+          />{/if}{line}{/each}
     </p>
     {#each athlete.footwearDescription as paragraph, p}
       <p
-        class="font-editorial-body-reg-03 text-text-primary {p === 0
+        class="font-editorial-body-reg-03 {dark
+          ? 'text-white/85'
+          : 'text-text-primary'} {p === 0
           ? 'mt-1'
           : 'mt-4'}"
       >

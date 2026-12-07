@@ -1,8 +1,27 @@
 // Placeholder roster for the six studio athletes. Swap in real names, photos
 // and Arc video data (`npm run resolve:video UUID`) as they come in.
 import videos from "./videos.json";
+// studio photos, resized to 1200px wide from the originals
+import mayaBeumerPortrait from "../assets/athletes/maya-beumer-portrait.jpg";
+import mayaBeumerShoes from "../assets/athletes/maya-beumer-shoes.jpg";
+import kaydenceFjerstadPortrait from "../assets/athletes/kaydence-fjerstad-portrait.jpg";
+import kaydenceFjerstadShoes from "../assets/athletes/kaydence-fjerstad-shoes.jpg";
+import isleyRippergerPortrait from "../assets/athletes/isley-ripperger-portrait.jpg";
+import isleyRippergerShoes from "../assets/athletes/isley-ripperger-shoes.jpg";
+import reaganRodbergPortrait from "../assets/athletes/reagan-rodberg-portrait.jpg";
+import reaganRodbergShoes from "../assets/athletes/reagan-rodberg-shoes.jpg";
+import tenleyUpdikePortrait from "../assets/athletes/tenley-updike-portrait.jpg";
+import tenleyUpdikeShoes from "../assets/athletes/tenley-updike-shoes.jpg";
+import jonathanValviPortrait from "../assets/athletes/jonathan-valvi-portrait.jpg";
+import jonathanValviShoes from "../assets/athletes/jonathan-valvi-shoes.jpg";
 
 const sampleVideo = videos[0];
+
+// same placeholder copy in every module until the write-ups come in
+const loremDescription = [
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+];
 
 /**
  * @typedef {{
@@ -10,12 +29,14 @@ const sampleVideo = videos[0];
  *   sport: string;
  *   school: string;
  *   grade?: string;
- *   footwear: string;
+ *   footwear: string; // "\n" marks a line break used on wide screens only
  *   footwearDescription: string[];
  *   portrait?: string;
  *   portraitAlt?: string;
+ *   portraitIndexPosition?: string; // crop of the portrait in the index grid; defaults to "50% 50%"
  *   shoe?: string;
  *   shoeAlt?: string;
+ *   shoeIndexPosition?: string; // crop of the shoe photo in the index grid; defaults to "50% 85%"
  *   video?: typeof sampleVideo;
  *   accent: string;
  * }} Athlete
@@ -24,87 +45,104 @@ const sampleVideo = videos[0];
 /** @type {Athlete[]} */
 export const athletes = [
   {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
+    name: "Maya Beumer",
+    portrait: mayaBeumerPortrait,
+    portraitAlt: "Studio portrait of Maya Beumer",
+    portraitIndexPosition: "50% 30%",
+    shoe: mayaBeumerShoes,
+    shoeAlt: "Maya Beumer’s footwear",
+    sport: "Soccer",
+    school: "Saint John’s Prep",
     grade: "Senior",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-      "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-    ],
+    footwear: "Nike soccer cleats",
+    footwearDescription: loremDescription,
     video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-blue)",
+    // sampled from the portrait backdrop
+    accent: "#8f2f36",
   },
   {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
-    grade: "Junior",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.",
-      "Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor.",
-    ],
-    video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-rust)",
-  },
-  {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
+    name: "Kaydence Fjerstad",
+    portrait: kaydenceFjerstadPortrait,
+    portraitAlt: "Studio portrait of Kaydence Fjerstad",
+    portraitIndexPosition: "50% 75%",
+    shoe: kaydenceFjerstadShoes,
+    shoeAlt: "Kaydence Fjerstad’s footwear",
+    shoeIndexPosition: "50% 90%",
+    sport: "Volleyball",
+    school: "Byron High School",
     grade: "Senior",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi. Duis sapien sem, aliquet nec, commodo eget, consequat quis, neque.",
-      "Aliquam faucibus, elit ut dictum aliquet, felis nisl adipiscing sapien, sed malesuada diam lacus eget erat. Cras mollis scelerisque nunc. Nullam arcu. Aliquam consequat.",
-    ],
+    footwear: "Nike volleyball shoes with\nbreast cancer awareness laces",
+    footwearDescription: loremDescription,
     video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-green)",
+    // sampled from the portrait backdrop
+    accent: "#8a6418",
   },
   {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
+    name: "Isley Ripperger",
+    portrait: isleyRippergerPortrait,
+    portraitAlt: "Studio portrait of Isley Ripperger",
+    portraitIndexPosition: "50% 60%",
+    shoe: isleyRippergerShoes,
+    shoeAlt: "Isley Ripperger’s footwear",
+    shoeIndexPosition: "50% 90%",
+    sport: "Basketball",
+    school: "Willmar Senior High School",
+    grade: "Senior",
+    footwear: "Way of Wade “Sunshine State”\nbasketball shoes",
+    footwearDescription: loremDescription,
+    video: sampleVideo,
+    // sampled from the portrait backdrop
+    accent: "#1f6b73",
+  },
+  {
+    name: "Reagan Rodberg",
+    portrait: reaganRodbergPortrait,
+    portraitAlt: "Studio portrait of Reagan Rodberg",
+    portraitIndexPosition: "50% 55%",
+    shoe: reaganRodbergShoes,
+    shoeAlt: "Reagan Rodberg’s footwear",
+    shoeIndexPosition: "50% 100%",
+    sport: "Volleyball",
+    school: "Proctor High School",
+    grade: "Senior",
+    footwear: "Adidas Crazyflight 6 Mid\nvolleyball shoes",
+    footwearDescription: loremDescription,
+    video: sampleVideo,
+    // sampled from the portrait backdrop
+    accent: "#1a6654",
+  },
+  {
+    name: "Tenley Updike",
+    portrait: tenleyUpdikePortrait,
+    portraitAlt: "Studio portrait of Tenley Updike",
+    portraitIndexPosition: "50% 70%",
+    shoe: tenleyUpdikeShoes,
+    shoeAlt: "Tenley Updike’s footwear",
+    shoeIndexPosition: "50% 50%",
+    sport: "Dance",
+    school: "Northfield High School",
+    grade: "Freshman",
+    footwear: "Dance turners",
+    footwearDescription: loremDescription,
+    video: sampleVideo,
+    // sampled from the portrait backdrop
+    accent: "#5b4688",
+  },
+  {
+    name: "Jonathan Valvi",
+    portrait: jonathanValviPortrait,
+    portraitAlt: "Studio portrait of Jonathan Valvi",
+    portraitIndexPosition: "50% 55%",
+    shoe: jonathanValviShoes,
+    shoeAlt: "Jonathan Valvi’s footwear",
+    shoeIndexPosition: "50% 90%",
+    sport: "Soccer",
+    school: "United Christian Academy",
     grade: "Sophomore",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Sed lectus. Praesent elementum hendrerit tortor. Sed semper lorem at felis. Vestibulum volutpat, lacus a ultrices sagittis, mi neque euismod dui, eu pulvinar nunc sapien ornare nisl.",
-      "Phasellus pede arcu, dapibus eu, fermentum et, dapibus sed, urna. Morbi interdum mollis sapien. Sed ac risus. Phasellus lacinia, magna a ullamcorper laoreet, lectus arcu pulvinar risus, vitae facilisis libero dolor a purus.",
-    ],
+    footwear: "Nike Air Zoom soccer cleats",
+    footwearDescription: loremDescription,
     video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-ice)",
-  },
-  {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
-    grade: "Senior",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas semper. Aenean ultricies mi vitae est.",
-      "Mauris placerat eleifend leo. Quisque sit amet est et sapien ullamcorper pharetra. Vestibulum erat wisi, condimentum sed, commodo vitae, ornare sit amet, wisi. Aenean fermentum, elit eget tincidunt condimentum, eros ipsum rutrum orci, sagittis tempus lacus enim ac dui.",
-    ],
-    video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-brown)",
-  },
-  {
-    name: "Athlete Name TK",
-    sport: "Sport",
-    school: "School TK",
-    grade: "Junior",
-    footwear: "Shoe type",
-    footwearDescription: [
-      "Nam dui ligula, fringilla a, euismod sodales, sollicitudin vel, wisi. Morbi auctor lorem non justo. Nam lacus libero, pretium at, lobortis vitae, ultricies et, tellus.",
-      "Donec aliquet, tortor sed accumsan bibendum, erat ligula aliquet magna, vitae ornare odio metus a mi. Morbi ac orci et nisl hendrerit mollis. Suspendisse ut massa.",
-    ],
-    video: sampleVideo,
-    // panel tint from the hero collage
-    accent: "var(--color-sole-forest)",
+    // sampled from the portrait backdrop
+    accent: "#3a4a7a",
   },
 ];

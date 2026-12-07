@@ -45,17 +45,17 @@ Renders a visual replica of the Immersive Template hero.
   // import Counter from "./components/Counter/Counter.svelte";
 
   import videos from "./data/videos.json";
-  // placeholder hero art; also the source of the story's palette (tailwind.css)
-  import heroCollage from "./assets/hero-collage.webp";
+  // collage illustration, parked while the hero layout is TK
+  // import heroCollage from "./assets/hero-collage.webp";
 
   /** @type {{sectionLabel?: string; headline?: string; timestamp?: string; heroImageUrl?: string; heroImageCaption?: string; heroImageAltText?: string; dek?: string; authorName?: string; authorBioUrl?: string; heroVideoUuid?: string;}} */
   let {
     sectionLabel = "Strib Varsity",
     headline = "SOLE test build",
     timestamp = "December 1, 1977",
-    heroImageUrl = heroCollage,
-    heroImageCaption = "Illustration by Joe Rull",
-    heroImageAltText = "Collage of high school athletes’ footwear: basketball shoes, track spikes, soccer cleats and hockey skates over graph paper.",
+    heroImageUrl = "",
+    heroImageCaption = "",
+    heroImageAltText = "",
     dek = "Lorem ipsum dolor sit amet consectetur adipiscing elit, fusce sociis at montes vitae tempor enim, venenatis tristique feugiat arcu dis ridiculus.",
     authorName = "Bryan Brussee",
     authorBioUrl = "",
@@ -95,6 +95,17 @@ Renders a visual replica of the Immersive Template hero.
           caption={heroImageCaption}
           additionalClasses="pt-0!"
         />
+      </GridRow>
+    {:else}
+      <!-- placeholder until the hero layout is designed -->
+      <GridRow variant={"fullBleed"}>
+        <div
+          class="flex aspect-[4/3] w-full items-center justify-center bg-[#e5e5e5] md:aspect-[2/1]"
+        >
+          <span class="font-utility-label-reg-caps-02 tracking-widest text-[#6b6b6b]"
+            >Hero layout TKTK</span
+          >
+        </div>
       </GridRow>
     {/if}
 

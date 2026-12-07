@@ -1,8 +1,9 @@
 <!--
 @component
 ### AthleteIndex component
-Grid of every athlete at the top of the package. Each card echoes the vignette's
-portrait-plus-footwear pairing and jumps to that athlete's section
+Portrait wall of every athlete at the top of the package, Brady Bunch style:
+a tight grid of headshots with number, name and sport over the photo. Hovering
+swaps in the shoe photo. Each tile jumps to that athlete's section
 (`#athlete-1` … `#athlete-6`, set in ArticleBody).
 
 #### Properties
@@ -29,55 +30,66 @@ portrait-plus-footwear pairing and jumps to that athlete's section
 
 <nav
   aria-label="Athletes in this story"
-  class="mx-auto max-w-[720px] {additionalClasses}"
+  class="mx-auto max-w-[1000px] {additionalClasses}"
 >
-  <ol
-    class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-12"
-  >
+  <!-- portrait wall: tight grid of headshots with names over the photo -->
+  <ol class="grid grid-cols-2 gap-1.5 md:grid-cols-3 md:gap-2">
     {#each athletes as athlete, i}
       {@const id = `athlete-${i + 1}`}
       <li>
         <a
           href="#{id}"
           onclick={(e) => jump(e, id)}
-          class="group block"
+          class="group relative block aspect-[3/4] overflow-hidden bg-[color-mix(in_srgb,var(--accent)_30%,white)] outline-offset-4"
           style="--accent: {athlete.accent}"
         >
-          <div class="relative mb-8">
-            <div
-              class="aspect-[4/5] w-[82%] overflow-hidden bg-[color-mix(in_srgb,var(--accent)_30%,white)] transition-transform duration-300 group-hover:-translate-y-1"
+          {#if athlete.portrait}
+            <img
+              src={athlete.portrait}
+              alt=""
+              style="object-position: {athlete.portraitIndexPosition ?? '50% 50%'}"
+              class="absolute inset-0 h-full w-full object-cover transition-[scale,opacity] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+          {/if}
+          <!-- the shoes fade in on hover -->
+          {#if athlete.shoe}
+            <img
+              src={athlete.shoe}
+              alt=""
+              style="object-position: {athlete.shoeIndexPosition ?? '50% 85%'}"
+              class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+            />
+          {/if}
+
+          <!-- legibility scrim (swapped for the solid accent label below):
+          <div
+            class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[color-mix(in_srgb,var(--accent)_45%,black)]/90 via-black/40 to-transparent"
+          ></div>
+          -->
+
+          <!-- label on a solid block of the athlete's color -->
+          <div class="absolute inset-x-0 bottom-0 bg-(--accent) px-2.5 py-2 text-center text-white md:px-3 md:py-2.5">
+            <!-- number label hidden for now:
+            <span
+              class="font-editorial-number-01 block text-[2rem]! leading-none md:text-[2.75rem]!"
+              >{String(i + 1).padStart(2, "0")}</span
             >
-              {#if athlete.portrait}
-                <img
-                  src={athlete.portrait}
-                  alt=""
-                  class="h-full w-full object-cover"
-                />
-              {/if}
-            </div>
-            <div
-              class="absolute -bottom-6 right-0 aspect-square w-[44%] -rotate-2 bg-[color-mix(in_srgb,var(--accent)_16%,white)] shadow-md ring-4 ring-white transition-transform duration-300 group-hover:-translate-y-2"
+            -->
+            <span
+              class="font-editorial-body-bold-03 block text-[0.9375rem]! leading-tight md:text-[1.125rem]!"
+              >{athlete.name}</span
             >
-              {#if athlete.shoe}
-                <img
-                  src={athlete.shoe}
-                  alt=""
-                  class="h-full w-full object-cover"
-                />
-              {/if}
-            </div>
+            <span
+              class="font-utility-label-reg-caps-03 mt-0.5 block text-[0.625rem]! text-white/65 md:text-[0.6875rem]!"
+              >{athlete.sport === "Dance"
+                ? "Dancer"
+                : `${athlete.sport} player`}</span
+            >
+            <span
+              class="font-utility-label-reg-caps-03 block text-[0.625rem]! leading-snug text-white/65 md:text-[0.6875rem]!"
+              >{athlete.school}</span
+            >
           </div>
-          <span class="font-editorial-number-01 text-[2.25rem]! block text-(--accent)"
-            >{String(i + 1).padStart(2, "0")}</span
-          >
-          <span
-            class="font-editorial-body-bold-03 mt-1 block text-text-primary underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-(--accent)"
-            >{athlete.name}</span
-          >
-          <span
-            class="font-utility-label-reg-caps-02 mt-1 block text-text-secondary"
-            >{athlete.sport}</span
-          >
         </a>
       </li>
     {/each}
