@@ -1,19 +1,20 @@
 // Placeholder roster for the six studio athletes. Swap in real names, photos
 // and Arc video data (`npm run resolve:video UUID`) as they come in.
 import videos from "./videos.json";
-// studio photos, resized to 1200px wide from the originals
-import mayaBeumerPortrait from "../assets/athletes/maya-beumer-portrait.jpg";
-import mayaBeumerShoes from "../assets/athletes/maya-beumer-shoes.jpg";
-import kaydenceFjerstadPortrait from "../assets/athletes/kaydence-fjerstad-portrait.jpg";
-import kaydenceFjerstadShoes from "../assets/athletes/kaydence-fjerstad-shoes.jpg";
-import isleyRippergerPortrait from "../assets/athletes/isley-ripperger-portrait.jpg";
-import isleyRippergerShoes from "../assets/athletes/isley-ripperger-shoes.jpg";
-import reaganRodbergPortrait from "../assets/athletes/reagan-rodberg-portrait.jpg";
-import reaganRodbergShoes from "../assets/athletes/reagan-rodberg-shoes.jpg";
-import tenleyUpdikePortrait from "../assets/athletes/tenley-updike-portrait.jpg";
-import tenleyUpdikeShoes from "../assets/athletes/tenley-updike-shoes.jpg";
-import jonathanValviPortrait from "../assets/athletes/jonathan-valvi-portrait.jpg";
-import jonathanValviShoes from "../assets/athletes/jonathan-valvi-shoes.jpg";
+// studio photos, hosted on static.startribune.com (local copies in src/assets/athletes)
+const PHOTO_BASE = "https://static.startribune.com/news/projects/all/2026-SOLE/assets/";
+const mayaBeumerPortrait = PHOTO_BASE + "maya-beumer-portrait-m6wSX5v9.jpg";
+const mayaBeumerShoes = PHOTO_BASE + "maya-beumer-shoes-Ce3UZ00e.jpg";
+const kaydenceFjerstadPortrait = PHOTO_BASE + "kaydence-fjerstad-portrait-BIGZbpat.jpg";
+const kaydenceFjerstadShoes = PHOTO_BASE + "kaydence-fjerstad-shoes-BqWFumIF.jpg";
+const isleyRippergerPortrait = PHOTO_BASE + "isley-ripperger-portrait-BJWLdS1c.jpg";
+const isleyRippergerShoes = PHOTO_BASE + "isley-ripperger-shoes-BenxaaK_.jpg";
+const reaganRodbergPortrait = PHOTO_BASE + "reagan-rodberg-portrait-DV1EKYp1.jpg";
+const reaganRodbergShoes = PHOTO_BASE + "reagan-rodberg-shoes-BdCeZ51g.jpg";
+const tenleyUpdikePortrait = PHOTO_BASE + "tenley-updike-portrait-B4k6MgyO.jpg";
+const tenleyUpdikeShoes = PHOTO_BASE + "tenley-updike-shoes-Dg4ryXyF.jpg";
+const jonathanValviPortrait = PHOTO_BASE + "jonathan-valvi-portrait-DivquYL-.jpg";
+const jonathanValviShoes = PHOTO_BASE + "jonathan-valvi-shoes-CKZktx0M.jpg";
 
 const sampleVideo = videos[0];
 
