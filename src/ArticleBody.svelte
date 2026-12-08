@@ -55,6 +55,19 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
   let isMobile = $derived(innerWidth < 768);
   let isTablet = $derived(innerWidth >= 768 && innerWidth < 1160);
   let isDesktop = $derived(innerWidth >= 1160);
+
+  // height of the sticky site header, so each module's rule can pin just
+  // under it (0 if there's no header on the page)
+  let headerHeight = $state(0);
+  $effect(() => {
+    const header = document.getElementById("global-header");
+    if (!header) return;
+    const observer = new ResizeObserver(() => {
+      headerHeight = header.getBoundingClientRect().height;
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  });
 </script>
 
 <svelte:window bind:innerWidth />
@@ -101,13 +114,19 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
 
 {#each athletes as athlete, i}
   <!-- full-width band per athlete, faintly tinted with the color of their
-       portrait backdrop. Each band's top rule takes its own color (the last
-       band also closes with one) -->
+       portrait backdrop. Each band's top rule takes its own color and sticks
+       under the site header while the band is on screen (the last band also
+       closes with a rule) -->
   <section
     id="athlete-{i + 1}"
-    class="scroll-mt-12 border-t-2 {i === athletes.length - 1 ? 'border-b-2' : ''} border-[color-mix(in_srgb,var(--accent)_30%,white)] bg-[color-mix(in_srgb,var(--accent)_15%,white)] py-24 md:py-36"
+    class="scroll-mt-12 {i === athletes.length - 1 ? 'border-b-4' : ''} border-[color-mix(in_srgb,var(--accent)_85%,white)] bg-[color-mix(in_srgb,var(--accent)_15%,white)]"
     style="--accent: {athlete.accent}"
   >
+    <div
+      class="sticky z-10 h-1 bg-[color-mix(in_srgb,var(--accent)_85%,white)]"
+      style="top: {headerHeight}px"
+    ></div>
+    <div class="h-24 md:h-36" aria-hidden="true"></div>
     <!-- modules run wider than the 1080px article column on big screens so
          the diptych can grow -->
     <div class="mx-auto w-full max-w-[1400px] px-4 md:px-6 lg:px-10">
@@ -117,6 +136,9 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
         mirrored={i % 2 === 1}
       />
     </div>
+    <!-- bottom spacing as a spacer, not padding, so the sticky rule stays
+         pinned all the way to the band's bottom edge -->
+    <div class="h-24 md:h-36" aria-hidden="true"></div>
   </section>
 {/each}
 

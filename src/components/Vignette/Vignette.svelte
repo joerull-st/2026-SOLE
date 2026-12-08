@@ -11,8 +11,9 @@ athlete's interview across the full width of both, with sound and captions.
 Hover alone can't start the video because browsers block audio without a click
 or tap. When the clip ends, the frame splits back into the two photos.
 
-The combined frame is 8:5 (two 4:5 panels), so a landscape interview fills it
-with only a slight crop at the sides.
+The combined frame is 4:3 (two 2:3 panels, the photos' own shape), close to
+the square interviews, which play uncropped on black. An X closes the video,
+and so does scrolling the frame out of view.
 
 The video's sources only mount once the reader taps, so six vignettes don't
 preload six interviews.
@@ -87,9 +88,22 @@ preload six interviews.
   });
 
   function reset() {
+    video?.pause();
     isActive = false;
     currentTime = 0;
   }
+
+  // scrolling the frame out of view closes the video back to the diptych
+  /** @type {HTMLDivElement | null} */
+  let frame = $state(null);
+  $effect(() => {
+    if (!frame) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && isActive) reset();
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  });
 </script>
 
 <article
@@ -100,18 +114,22 @@ preload six interviews.
     : athlete.accent}"
 >
   <!-- diptych: portrait + footwear, merging into one video frame -->
+  <div
+    bind:this={frame}
+    class="group relative aspect-[4/3] w-full lg:col-span-8 lg:row-start-1 {mirrored
+      ? 'lg:col-start-5'
+      : 'lg:col-start-1'}"
+  >
   <button
     type="button"
     onclick={toggle}
-    class="group relative block aspect-[8/5] w-full cursor-pointer lg:col-span-8 lg:row-start-1 {mirrored
-      ? 'lg:col-start-5'
-      : 'lg:col-start-1'}"
+    class="absolute inset-0 block h-full w-full cursor-pointer"
     aria-label={isActive && !isPaused
       ? `Pause interview with ${athlete.name}`
       : `Play interview with ${athlete.name}`}
   >
     <div
-      class="absolute inset-0 flex transition-[gap] duration-300 ease-out motion-reduce:transition-none {isActive ? 'gap-0' : 'gap-3 group-hover:gap-0 group-focus-visible:gap-0'}"
+      class="absolute inset-0 flex transition-[gap] duration-300 ease-out motion-reduce:transition-none {isActive ? 'gap-0' : 'gap-3 group-hover:gap-0 group-has-focus-visible:gap-0'}"
     >
       <div
         class="relative flex-1 overflow-hidden bg-[color-mix(in_srgb,var(--accent)_30%,white)]"
@@ -156,7 +174,7 @@ preload six interviews.
         onended={reset}
         playsinline
         preload="auto"
-        class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 {isPaused &&
+        class="absolute inset-0 h-full w-full bg-black object-contain transition-opacity duration-500 {isPaused &&
         currentTime === 0
           ? 'opacity-0'
           : 'opacity-100'}"
@@ -179,7 +197,7 @@ preload six interviews.
       <span
         class="font-utility-label-bold-caps-02 absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none {isActive
           ? 'opacity-100'
-          : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100'}"
+          : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-has-focus-visible:scale-100 group-has-focus-visible:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100'}"
       >
         <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"
           ><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg
@@ -188,6 +206,26 @@ preload six interviews.
       </span>
     {/if}
   </button>
+
+  {#if isActive}
+    <!-- close: back to the two photos -->
+    <button
+      type="button"
+      onclick={reset}
+      class="absolute top-3 right-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+      aria-label="Close interview with {athlete.name}"
+    >
+      <svg viewBox="0 0 12 12" class="h-3.5 w-3.5" aria-hidden="true"
+        ><path
+          d="M2 2l8 8M10 2l-8 8"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+        /></svg
+      >
+    </button>
+  {/if}
+  </div>
 
   <!-- athlete details -->
   <div

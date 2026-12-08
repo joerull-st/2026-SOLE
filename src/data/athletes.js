@@ -1,6 +1,5 @@
 // Placeholder roster for the six studio athletes. Swap in real names, photos
 // and Arc video data (`npm run resolve:video UUID`) as they come in.
-import videos from "./videos.json";
 // studio photos, hosted on static.startribune.com (local copies in src/assets/athletes)
 const PHOTO_BASE = "https://static.startribune.com/news/projects/all/2026-SOLE/assets/";
 const mayaBeumerPortrait = PHOTO_BASE + "maya-beumer-portrait-m6wSX5v9.jpg";
@@ -16,7 +15,15 @@ const tenleyUpdikeShoes = PHOTO_BASE + "tenley-updike-shoes-Dg4ryXyF.jpg";
 const jonathanValviPortrait = PHOTO_BASE + "jonathan-valvi-portrait-DivquYL-.jpg";
 const jonathanValviShoes = PHOTO_BASE + "jonathan-valvi-shoes-CKZktx0M.jpg";
 
-const sampleVideo = videos[0];
+
+// interview cuts with the captions burned in, so no caption track overlay.
+// Served from public/videos for now; swap in hosted URLs when they're uploaded.
+const VIDEO_BASE = import.meta.env.BASE_URL + "videos/";
+/** @param {string} slug */
+const interview = (slug) => ({
+  sources: [{ src: VIDEO_BASE + slug + ".mp4" }],
+  parsedCaptions: [],
+});
 
 // same placeholder copy in every module until the write-ups come in
 const loremDescription = [
@@ -38,7 +45,7 @@ const loremDescription = [
  *   shoe?: string;
  *   shoeAlt?: string;
  *   shoeIndexPosition?: string; // crop of the shoe photo in the index grid; defaults to "50% 85%"
- *   video?: typeof sampleVideo;
+ *   video?: { sources: { src: string }[]; parsedCaptions?: { start: number; end: number; text: string }[] };
  *   accent: string;
  * }} Athlete
  */
@@ -57,7 +64,7 @@ export const athletes = [
     grade: "Senior",
     footwear: "Nike soccer cleats",
     footwearDescription: loremDescription,
-    video: sampleVideo,
+    video: interview("maya-beumer"),
     // sampled from the portrait backdrop
     accent: "#8f2f36",
   },
@@ -74,26 +81,9 @@ export const athletes = [
     grade: "Senior",
     footwear: "Nike volleyball shoes with\nbreast cancer awareness laces",
     footwearDescription: loremDescription,
-    video: sampleVideo,
+    video: interview("kaydence-fjerstad"),
     // sampled from the portrait backdrop
     accent: "#8a6418",
-  },
-  {
-    name: "Isley Ripperger",
-    portrait: isleyRippergerPortrait,
-    portraitAlt: "Studio portrait of Isley Ripperger",
-    portraitIndexPosition: "50% 60%",
-    shoe: isleyRippergerShoes,
-    shoeAlt: "Isley Ripperger’s footwear",
-    shoeIndexPosition: "50% 90%",
-    sport: "Basketball",
-    school: "Willmar Senior High School",
-    grade: "Senior",
-    footwear: "Way of Wade “Sunshine State”\nbasketball shoes",
-    footwearDescription: loremDescription,
-    video: sampleVideo,
-    // sampled from the portrait backdrop
-    accent: "#1f6b73",
   },
   {
     name: "Reagan Rodberg",
@@ -108,26 +98,26 @@ export const athletes = [
     grade: "Senior",
     footwear: "Adidas Crazyflight 6 Mid\nvolleyball shoes",
     footwearDescription: loremDescription,
-    video: sampleVideo,
+    video: interview("reagan-rodberg"),
     // sampled from the portrait backdrop
     accent: "#1a6654",
   },
   {
-    name: "Tenley Updike",
-    portrait: tenleyUpdikePortrait,
-    portraitAlt: "Studio portrait of Tenley Updike",
-    portraitIndexPosition: "50% 70%",
-    shoe: tenleyUpdikeShoes,
-    shoeAlt: "Tenley Updike’s footwear",
-    shoeIndexPosition: "50% 50%",
-    sport: "Dance",
-    school: "Northfield High School",
-    grade: "Freshman",
-    footwear: "Dance turners",
+    name: "Isley Ripperger",
+    portrait: isleyRippergerPortrait,
+    portraitAlt: "Studio portrait of Isley Ripperger",
+    portraitIndexPosition: "50% 60%",
+    shoe: isleyRippergerShoes,
+    shoeAlt: "Isley Ripperger’s footwear",
+    shoeIndexPosition: "50% 90%",
+    sport: "Basketball",
+    school: "Willmar Senior High School",
+    grade: "Senior",
+    footwear: "Way of Wade “Sunshine State”\nbasketball shoes",
     footwearDescription: loremDescription,
-    video: sampleVideo,
+    video: interview("isley-ripperger"),
     // sampled from the portrait backdrop
-    accent: "#5b4688",
+    accent: "#1f6b73",
   },
   {
     name: "Jonathan Valvi",
@@ -142,8 +132,25 @@ export const athletes = [
     grade: "Sophomore",
     footwear: "Nike Air Zoom soccer cleats",
     footwearDescription: loremDescription,
-    video: sampleVideo,
+    video: interview("jonathan-valvi"),
     // sampled from the portrait backdrop
     accent: "#3a4a7a",
+  },
+  {
+    name: "Tenley Updike",
+    portrait: tenleyUpdikePortrait,
+    portraitAlt: "Studio portrait of Tenley Updike",
+    portraitIndexPosition: "50% 70%",
+    shoe: tenleyUpdikeShoes,
+    shoeAlt: "Tenley Updike’s footwear",
+    shoeIndexPosition: "50% 50%",
+    sport: "Dance",
+    school: "Northfield High School",
+    grade: "Freshman",
+    footwear: "Dance turners",
+    footwearDescription: loremDescription,
+    video: interview("tenley-updike"),
+    // sampled from the portrait backdrop
+    accent: "#5b4688",
   },
 ];
