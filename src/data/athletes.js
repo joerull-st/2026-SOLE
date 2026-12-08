@@ -17,8 +17,8 @@ const jonathanValviShoes = PHOTO_BASE + "jonathan-valvi-shoes-CKZktx0M.jpg";
 
 
 // interview cuts with the captions burned in, so no caption track overlay.
-// Served from public/videos for now; swap in hosted URLs when they're uploaded.
-const VIDEO_BASE = import.meta.env.BASE_URL + "videos/";
+// Hosted on static.startribune.com (local copies in public/videos)
+const VIDEO_BASE = "https://static.startribune.com/news/projects/all/2026-SOLE/videos/";
 /** @param {string} slug */
 const interview = (slug) => ({
   sources: [{ src: VIDEO_BASE + slug + ".mp4" }],
