@@ -15,6 +15,6 @@ Wrap this component around the markup you want rendered.
   let { children } = $props();
 </script>
 
-<h1 class="font-editorial-news-heading-01 text-text-primary">
+<h1 class="font-editorial-news-heading-01 font-publico-headline-condensed-black! text-text-primary">
   {@render children?.()}
 </h1>

@@ -45,10 +45,23 @@ const loremDescription = [
  *   shoe?: string;
  *   shoeAlt?: string;
  *   shoeIndexPosition?: string; // crop of the shoe photo in the index grid; defaults to "50% 85%"
+ *   heroShoeFocus?: string; // "x% y%" center of the shoe within its photo, so the hero can center it
+ *   portraitTrim?: number; // fraction of the portrait to hide at the bottom (e.g. a gray band in the source)
+ *   shoeTrim?: number; // same, for the shoe photo
+ *   heroShoeFocusWide?: string; // optional override of heroShoeFocus at 768px and up
  *   video?: { sources: { src: string }[]; parsedCaptions?: { start: number; end: number; text: string }[] };
  *   accent: string;
  * }} Athlete
  */
+
+/**
+ * Inline style that zooms an image just enough, anchored at the top, to push
+ * `trim` (a fraction of its height) out the bottom of its frame. Uses
+ * `transform` so it stacks with Tailwind's `scale-*` hover utilities.
+ * @param {number | undefined} trim
+ */
+export const trimStyle = (trim) =>
+  trim ? `transform: scale(${1 / (1 - trim)}); transform-origin: 50% 0;` : "";
 
 /** @type {Athlete[]} */
 export const athletes = [
@@ -58,6 +71,7 @@ export const athletes = [
     portraitAlt: "Studio portrait of Maya Beumer",
     portraitIndexPosition: "50% 30%",
     shoe: mayaBeumerShoes,
+    heroShoeFocus: "52% 44%",
     shoeAlt: "Maya Beumer’s footwear",
     sport: "Soccer",
     school: "Saint John’s Prep",
@@ -74,6 +88,7 @@ export const athletes = [
     portraitAlt: "Studio portrait of Kaydence Fjerstad",
     portraitIndexPosition: "50% 75%",
     shoe: kaydenceFjerstadShoes,
+    heroShoeFocus: "55% 55%",
     shoeAlt: "Kaydence Fjerstad’s footwear",
     shoeIndexPosition: "50% 90%",
     sport: "Volleyball",
@@ -83,6 +98,7 @@ export const athletes = [
     footwearDescription: loremDescription,
     video: interview("kaydence-fjerstad"),
     // sampled from the portrait backdrop
+    shoeTrim: 0.03, // gray band at the bottom of the frame
     accent: "#8a6418",
   },
   {
@@ -91,6 +107,8 @@ export const athletes = [
     portraitAlt: "Studio portrait of Reagan Rodberg",
     portraitIndexPosition: "50% 55%",
     shoe: reaganRodbergShoes,
+    heroShoeFocus: "53% 50%",
+    heroShoeFocusWide: "46% 50%", // centers the "For you Dad" writing on desktop
     shoeAlt: "Reagan Rodberg’s footwear",
     shoeIndexPosition: "50% 100%",
     sport: "Volleyball",
@@ -108,6 +126,7 @@ export const athletes = [
     portraitAlt: "Studio portrait of Isley Ripperger",
     portraitIndexPosition: "50% 60%",
     shoe: isleyRippergerShoes,
+    heroShoeFocus: "49% 51%",
     shoeAlt: "Isley Ripperger’s footwear",
     shoeIndexPosition: "50% 90%",
     sport: "Basketball",
@@ -117,6 +136,7 @@ export const athletes = [
     footwearDescription: loremDescription,
     video: interview("isley-ripperger"),
     // sampled from the portrait backdrop
+    portraitTrim: 0.032, // gray band at the bottom of the frame
     accent: "#1f6b73",
   },
   {
@@ -125,6 +145,7 @@ export const athletes = [
     portraitAlt: "Studio portrait of Jonathan Valvi",
     portraitIndexPosition: "50% 55%",
     shoe: jonathanValviShoes,
+    heroShoeFocus: "47% 46%",
     shoeAlt: "Jonathan Valvi’s footwear",
     shoeIndexPosition: "50% 90%",
     sport: "Soccer",
@@ -142,6 +163,7 @@ export const athletes = [
     portraitAlt: "Studio portrait of Tenley Updike",
     portraitIndexPosition: "50% 70%",
     shoe: tenleyUpdikeShoes,
+    heroShoeFocus: "46% 33%",
     shoeAlt: "Tenley Updike’s footwear",
     shoeIndexPosition: "50% 50%",
     sport: "Dance",
@@ -151,6 +173,7 @@ export const athletes = [
     footwearDescription: loremDescription,
     video: interview("tenley-updike"),
     // sampled from the portrait backdrop
+    shoeTrim: 0.022, // gray band at the bottom of the frame
     accent: "#5b4688",
   },
 ];

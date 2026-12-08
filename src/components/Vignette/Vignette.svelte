@@ -35,6 +35,7 @@ preload six interviews.
 -->
 
 <script>
+  import { trimStyle } from "../../data/athletes.js";
   /** @type {{ athlete: import("../../data/athletes.js").Athlete; index?: number; mirrored?: boolean; dark?: boolean }} */
   let { athlete, index = 0, mirrored = false, dark = false } = $props();
 
@@ -139,6 +140,7 @@ preload six interviews.
             src={athlete.portrait}
             alt={athlete.portraitAlt ?? ""}
             class="h-full w-full object-cover"
+            style={trimStyle(athlete.portraitTrim)}
           />
         {:else}
           <span
@@ -155,6 +157,7 @@ preload six interviews.
             src={athlete.shoe}
             alt={athlete.shoeAlt ?? ""}
             class="h-full w-full object-cover"
+            style={trimStyle(athlete.shoeTrim)}
           />
         {:else}
           <span

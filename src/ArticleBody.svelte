@@ -72,31 +72,43 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
 
 <svelte:window bind:innerWidth />
 
+<!-- intro (article text + athlete index) as one band, with a black rule
+     that sticks under the site header until the first module takes over,
+     like the rules on the athlete bands below -->
+<section>
+<div
+  class="sticky z-10 h-1 bg-black"
+  style="top: {headerHeight}px"
+></div>
+<div class="h-12 md:h-16" aria-hidden="true"></div>
+
 <!-- article text between the hero byline and the athlete index -->
 <Grid additionalClasses={"gap-y-5 pb-16 md:pb-24"}>
   <GridRow variant={"inline"} additionalClasses={"gap-y-5"}>
     <Paragraph>
-      <Dropcap dropCapLines={3}>L</Dropcap>orem ipsum dolor sit amet consectetur
-      adipisicing elit.
-      <a href="https://www.startribune.com/" target="_blank" rel="noreferrer"
-        >Debitis quas</a
-      >, facilis itaque minus totam repudiandae magnam esse asperiores
-      temporibus sed laborum nisi ut corporis ab officiis dolorum odio, porro
-      eveniet. Quis quaerat tempore adipisci nostrum quia non.</Paragraph
+      <Dropcap dropCapLines={4} dropCapFontFamily="publico-headline-condensed-black">S</Dropcap>ome are marked with inscriptions and
+      initials. Others carry symbols or colors tied to faith, family and the
+      people who matter most. For six Minnesota high school athletes, the shoes
+      they wore in competition became more than part of a uniform. They became
+      reminders of hard work, dedication, dreams and the moments that shaped
+      their high school journeys.</Paragraph
     >
 
     <Paragraph
-      >Voluptate molestiae, perferendis iusto dolor officiis eaque cum quisquam
-      quidem, doloremque dicta temporibus fuga ducimus voluptatum excepturi
-      ratione laborum ab omnis quibusdam, accusamus vel eum culpa repellendus
-      exercitationem. Fugit, consequatur!</Paragraph
+      >Earlier this year, Strib Varsity, the high school sports hub of The
+      Minnesota Star Tribune, asked readers to tell us about high school
+      athletes with a special connection to a pair of shoes, cleats or other
+      footwear used in their sport. From those submissions, we selected six
+      athletes from around Minnesota to share the stories behind what they wore
+      and why they have a special place in their memories.</Paragraph
     >
 
     <Paragraph
-      >Voluptate molestiae, perferendis iusto dolor officiis eaque cum quisquam
-      quidem, doloremque dicta temporibus fuga ducimus voluptatum excepturi
-      ratione laborum ab omnis quibusdam, accusamus vel eum culpa repellendus
-      exercitationem. Fugit, consequatur!</Paragraph
+      >Whether a freshman or senior, from Willmar High to Proctor High, their
+      shoes tell the stories of people they love, goals they chased and the
+      challenges they worked through, from injuries to moments when their
+      confidence was shaky. Together, their stories show how something worn on
+      the feet can represent a journey.</Paragraph
     >
   </GridRow>
 </Grid>
@@ -110,6 +122,7 @@ The following example uses a ternary to render an image edge-to-edge on mobile b
       <AthleteIndex {athletes} />
     </GridRow>
   </Grid>
+</section>
 </section>
 
 {#each athletes as athlete, i}

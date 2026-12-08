@@ -12,6 +12,7 @@ swaps in the shoe photo. Each tile jumps to that athlete's section
 -->
 
 <script>
+  import { trimStyle } from "../../data/athletes.js";
   /** @type {{ athletes: import("../../data/athletes.js").Athlete[]; additionalClasses?: string }} */
   let { athletes, additionalClasses = "" } = $props();
 
@@ -47,7 +48,7 @@ swaps in the shoe photo. Each tile jumps to that athlete's section
             <img
               src={athlete.portrait}
               alt=""
-              style="object-position: {athlete.portraitIndexPosition ?? '50% 50%'}"
+              style="object-position: {athlete.portraitIndexPosition ?? '50% 50%'}; {trimStyle(athlete.portraitTrim)}"
               class="absolute inset-0 h-full w-full object-cover transition-[scale,opacity] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           {/if}
@@ -56,7 +57,7 @@ swaps in the shoe photo. Each tile jumps to that athlete's section
             <img
               src={athlete.shoe}
               alt=""
-              style="object-position: {athlete.shoeIndexPosition ?? '50% 85%'}"
+              style="object-position: {athlete.shoeIndexPosition ?? '50% 85%'}; {trimStyle(athlete.shoeTrim)}"
               class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
             />
           {/if}
