@@ -307,12 +307,8 @@ readers who prefer reduced motion get the still portrait wall.
   .title {
     animation: fade-up 1s ease-out 0.5s both;
   }
-
-  /* wide two-column title: sizes scale with the viewport so the headline
-     always sets on two balanced lines (it runs ~27em, so ~13.6em a line) */
-  /* headline size: as large as fits its longer line (~13.3em) across the
-     text width — viewport minus side padding — so it always sets on exactly
-     two lines */
+  /* headline size: as large as fits its longer line (~13.6em) across the
+     viewport minus side padding, so it always sets on exactly two lines */
   .title {
     --hed-size: calc((100vw - 32px) / 13.6);
   }
@@ -380,7 +376,6 @@ readers who prefer reduced motion get the still portrait wall.
         calc((100vw - 192px - var(--dek-col)) / 14.8)
       );
     }
-
   }
 
   @keyframes rise {

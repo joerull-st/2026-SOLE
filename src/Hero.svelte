@@ -1,68 +1,29 @@
 <!--
 @component
-### Hero component 
-Renders a visual replica of the Immersive Template hero. 
+### Hero component
+The package opening: HeroWall (the animated portrait wall) with the title,
+dek, byline and date. HERO_LAYOUT picks where the dek block goes: "overlay"
+puts everything on the wall; "centered" keeps only the title there and sets
+the dek block below it.
 
 #### Optional properties
-- sectionLabel: string;
-- headline: string;
-- timestamp: string;
-- heroImageUrl: string;
-- heroImageCaption: string;
-- heroImageAltText: string;
-- dek: string;
-- authorName: string;
-- authorBioUrl: string;
-
-#### Example
-```svelte
-<Hero
-  sectionLabel = "Section label",
-  headline = "Lorem ipsum dolor sit amet consectetur adipiscing elit",
-  timestamp = "Dec. 1, 1977",
-  heroImageUrl = "https://arc.stimg.co/startribunemedia/4SPNT7DI36ANT2SOB5N5EJAIJU.jpg",
-  heroImageCaption = "",
-  heroImageAltText = "",
-  dek = "Lorem ipsum dolor sit amet consectetur adipiscing elit, fusce sociis at montes vitae tempor enim, venenatis tristique feugiat arcu dis ridiculus.",
-  authorName = "Alicia Tipcke",
-  authorBioUrl = "https://www.startribune.com/bryan-brussee/8455834",
->
-```
+- sectionLabel, headline, timestamp, dek, authorName, authorBioUrl: string
 -->
 
 <script>
-  // import { globalState } from "./state.svelte.js";
-
   import Grid from "./components/Grid/Grid.svelte";
   import GridRow from "./components/Grid/_GridRow.svelte";
-  import SectionLabel from "./components/Hero/_SectionLabel.svelte";
-  import Headline from "./components/Hero/_Headline.svelte";
-  import Timestamp from "./components/Hero/_Timestamp.svelte";
-  import Image from "./components/Image/Image.svelte";
-  import Video from "./components/Video/Video.svelte";
-  // dek is set inline below at double the template size
-  // import Dek from "./components/Hero/_Dek.svelte";
-  import Byline from "./components/Hero/_Byline.svelte";
-  // import Counter from "./components/Counter/Counter.svelte";
-
-  import videos from "./data/videos.json";
   import HeroWall from "./components/Hero/HeroWall.svelte";
   import { athletes } from "./data/athletes.js";
-  // collage illustration, parked while the hero layout is TK
-  // import heroCollage from "./assets/hero-collage.webp";
 
-  /** @type {{sectionLabel?: string; headline?: string; timestamp?: string; heroImageUrl?: string; heroImageCaption?: string; heroImageAltText?: string; dek?: string; authorName?: string; authorBioUrl?: string; heroVideoUuid?: string;}} */
+  /** @type {{sectionLabel?: string; headline?: string; timestamp?: string; dek?: string; authorName?: string; authorBioUrl?: string}} */
   let {
     sectionLabel = "Strib Varsity",
     headline = "Six Minnesota high school athletes tell the stories behind their shoes",
     timestamp = "December 29, 2026",
-    heroImageUrl = "",
-    heroImageCaption = "",
-    heroImageAltText = "",
     dek = "Strib Varsity asked high school athletes to share the meaningful connection they have with their favorite pair of shoes.",
     authorName = "Alicia Tipcke",
     authorBioUrl = "https://www.startribune.com/author/alicia-tipcke/601452754",
-    heroVideoUuid = "",
   } = $props();
 
   // hero title treatment: "overlay" (everything on the wall: stacked on
@@ -75,8 +36,6 @@ Renders a visual replica of the Immersive Template hero.
      padding: the intro's sticky black rule butts right against the hero -->
 <div class="bg-white {HERO_LAYOUT === 'centered' ? 'pb-12 md:pb-16' : ''}">
   <!-- immersive opening: portrait wall with the title over it -->
-  <!-- "overlay" puts dek, byline and date on the wall too (bottom left);
-       "centered" keeps only the title there, with the dek block below -->
   <HeroWall
     {athletes}
     {sectionLabel}
@@ -117,59 +76,10 @@ Renders a visual replica of the Immersive Template hero.
       ? 'pt-14 md:pt-20'
       : ''}"
   >
-    <!-- template hero (title block + single image/video), parked for the wall:
-    <GridRow>
-      <div class="flex justify-center mt-8 mb-6">
-        <SectionLabel>{sectionLabel}</SectionLabel>
-      </div>
-      <div class="flex flex-col gap-y-6 md:gap-y-8 text-center">
-        <Headline>{headline}</Headline>
-        <Timestamp>{timestamp}</Timestamp>
-      </div>
-    </GridRow>
 
-    {#if heroVideoUuid}
-      <GridRow variant="fullBleed">
-        <Video
-          {...videos.find((v) => v.uuid === heroVideoUuid)}
-          credit="Video by the Minnesota Star Tribune"
-          showControls={false}
-          shouldLoop={true}
-          hasCenteredCaption={true}
-          shouldMountWhileNear={false}
-        />
-      </GridRow>
-    {:else if heroImageUrl}
-      <GridRow variant={"fullBleed"}>
-        <Image
-          variant={"captionCentered"}
-          src={heroImageUrl}
-          alt={heroImageAltText}
-          caption={heroImageCaption}
-          additionalClasses="pt-0!"
-        />
-      </GridRow>
-    {/if}
-    -->
-
-    <!-- Unused template furniture, kept for reference:
-    <GridRow>
-      <Counter
-        count={globalState.count}
-        handleIncrement={() => {
-          globalState.count++;
-        }}
-        handleDecrement={() => {
-          globalState.count--;
-        }}
-      />
-    </GridRow>
-    -->
-
-    <!-- dek, byline and date: left-aligned on the same column as the article
-         text below -->
     <!-- dek block below the wall, for the "centered" layout only (the
-         overlay layout puts all of this on the wall) -->
+         overlay layout puts all of this on the wall), on the same column
+         as the article text -->
     {#if HERO_LAYOUT === "centered"}
     <GridRow variant={"inline"}>
       <div class="flex flex-col">

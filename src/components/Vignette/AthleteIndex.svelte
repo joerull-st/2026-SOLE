@@ -62,12 +62,6 @@ swaps in the shoe photo. Each tile jumps to that athlete's section
             />
           {/if}
 
-          <!-- legibility scrim (swapped for the solid accent label below):
-          <div
-            class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[color-mix(in_srgb,var(--accent)_45%,black)]/90 via-black/40 to-transparent"
-          ></div>
-          -->
-
           <!-- label on a solid block of the athlete's color -->
           <div class="absolute inset-x-0 bottom-0 bg-(--accent) px-2.5 py-2 text-center text-white md:px-3 md:py-2.5">
             <!-- number label hidden for now:

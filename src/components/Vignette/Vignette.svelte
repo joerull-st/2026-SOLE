@@ -36,6 +36,7 @@ preload six interviews.
 
 <script>
   import { trimStyle } from "../../data/athletes.js";
+  import { balanceLines } from "./balanceLines.js";
   /** @type {{ athlete: import("../../data/athletes.js").Athlete; index?: number; mirrored?: boolean; dark?: boolean }} */
   let { athlete, index = 0, mirrored = false, dark = false } = $props();
 
@@ -108,7 +109,9 @@ preload six interviews.
 </script>
 
 <article
-  class="grid grid-cols-1 items-center gap-x-10 gap-y-10 lg:grid-cols-12 lg:gap-y-0"
+  class="grid grid-cols-1 items-center gap-x-10 gap-y-10 lg:gap-y-0 {mirrored
+    ? 'lg:grid-cols-[390px_minmax(0,1fr)]'
+    : 'lg:grid-cols-[minmax(0,1fr)_390px]'}"
   aria-labelledby="athlete-{index}-name"
   style="--accent: {athlete.accent}; --accent-text: {dark
     ? `color-mix(in srgb, ${athlete.accent} 45%, white)`
@@ -117,8 +120,8 @@ preload six interviews.
   <!-- diptych: portrait + footwear, merging into one video frame -->
   <div
     bind:this={frame}
-    class="group relative aspect-[4/3] w-full lg:col-span-8 lg:row-start-1 {mirrored
-      ? 'lg:col-start-5'
+    class="group relative aspect-[4/3] w-full lg:row-start-1 {mirrored
+      ? 'lg:col-start-2'
       : 'lg:col-start-1'}"
   >
   <button
@@ -196,11 +199,14 @@ preload six interviews.
     {#if !isActive || isPaused}
       <!-- play cue sits on the seam between the two panels. Before playback it
            fades and scales in on hover/focus, in step with the panels closing
-           up; touch screens (no hover) always show it. Paused, it stays up. -->
+           up; touch screens (no hover) always show it. Paused, it stays up.
+           Centered with inset/margin and scaled with the bare `scale` property
+           rather than translate/scale utilities: the host page's own Tailwind
+           has a `.scale-75` that adds a transform on top of ours. -->
       <span
-        class="font-utility-label-bold-caps-02 absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none {isActive
+        class="font-utility-label-bold-caps-02 absolute inset-0 m-auto flex h-fit w-fit items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none {isActive
           ? 'opacity-100'
-          : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-has-focus-visible:scale-100 group-has-focus-visible:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100'}"
+          : 'opacity-0 [scale:0.75] group-hover:opacity-100 group-hover:[scale:1] group-has-focus-visible:opacity-100 group-has-focus-visible:[scale:1] [@media(hover:none)]:opacity-100 [@media(hover:none)]:[scale:1]'}"
       >
         <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"
           ><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg
@@ -232,9 +238,9 @@ preload six interviews.
 
   <!-- athlete details -->
   <div
-    class="max-w-[640px] lg:col-span-4 lg:row-start-1 lg:max-w-none {mirrored
+    class="max-w-[640px] lg:row-start-1 lg:max-w-none {mirrored
       ? 'lg:col-start-1 lg:text-right'
-      : 'lg:col-start-9'}"
+      : 'lg:col-start-2'}"
   >
     <!-- number label hidden for now:
     <p class="font-editorial-number-01 text-(--accent-text)">{number}</p>
@@ -254,22 +260,25 @@ preload six interviews.
       <!-- sport hidden in the modules for now; still shown in the index -->
       <!-- <br />{athlete.sport} -->
     </p>
-    <p class="font-utility-label-bold-caps-01 mt-6 mb-2 text-(--accent-text)">
-      <!-- "\n" in the data is a break on wide screens only; elsewhere a space -->
-      {#each athlete.footwear.split("\n") as line, l}{#if l > 0}{" "}<br
+    <!-- "\n" in the data is a break on wide screens only; elsewhere a space -->
+    {#snippet wideBreaks(/** @type {string} */ text)}
+      {#each text.split("\n") as line, l}{#if l > 0}{" "}<br
             class="hidden lg:inline"
           />{/if}{line}{/each}
+    {/snippet}
+    <p class="font-utility-label-bold-caps-01 mt-10 mb-2 text-(--accent-text)">
+      {@render wideBreaks(athlete.footwear)}
     </p>
     {#each athlete.footwearDescription as paragraph, p}
-      <p
-        class="font-editorial-body-reg-03 {dark
-          ? 'text-white/85'
-          : 'text-text-primary'} {p === 0
-          ? 'mt-1'
-          : 'mt-4'}"
-      >
-        {paragraph}
-      </p>
+      {@const classes = `font-editorial-body-reg-03 ${dark ? "text-white/85" : "text-text-primary"} ${p === 0 ? "mt-1" : "mt-4"}`}
+      {#if paragraph.includes("\n")}
+        <!-- hand-set breaks; hand-set lines must fit the 390px column -->
+        <p class={classes}>{@render wideBreaks(paragraph)}</p>
+      {:else}
+        <p use:balanceLines={paragraph} class={classes}>
+          {paragraph}
+        </p>
+      {/if}
     {/each}
   </div>
 </article>
