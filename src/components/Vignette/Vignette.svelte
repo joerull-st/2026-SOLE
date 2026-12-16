@@ -95,6 +95,29 @@ preload six interviews.
     currentTime = 0;
   }
 
+  // paint each video frame, cover-cropped, onto a tiny canvas that CSS blurs
+  // up into the fill behind the interview: one decode, always in sync
+  /** @type {HTMLCanvasElement | null} */
+  let backdrop = $state(null);
+  $effect(() => {
+    if (!video || !backdrop) return;
+    const v = video;
+    const ctx = backdrop.getContext("2d");
+    const { width: cw, height: ch } = backdrop;
+    let frameId = 0;
+    const draw = () => {
+      if (ctx && v.readyState >= 2 && v.videoWidth) {
+        const scale = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+        const sw = cw / scale;
+        const sh = ch / scale;
+        ctx.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, cw, ch);
+      }
+      frameId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frameId);
+  });
+
   // scrolling the frame out of view closes the video back to the diptych
   /** @type {HTMLDivElement | null} */
   let frame = $state(null);
@@ -172,21 +195,41 @@ preload six interviews.
     </div>
 
     {#if isActive && source}
-      <!-- svelte-ignore a11y_media_has_caption -->
-      <video
-        bind:this={video}
-        bind:paused={isPaused}
-        bind:currentTime
-        onended={reset}
-        playsinline
-        preload="auto"
-        class="absolute inset-0 h-full w-full bg-black object-contain transition-opacity duration-500 {isPaused &&
+      <div
+        class="absolute inset-0 overflow-hidden bg-black transition-opacity duration-500 {isPaused &&
         currentTime === 0
           ? 'opacity-0'
           : 'opacity-100'}"
       >
-        <source src={source} type="video/mp4" />
-      </video>
+        <!-- blurred, enlarged copy of the playing video fills the bands
+             beside the square interview (bare filter/scale properties, not
+             utilities, so the host page's Tailwind can't interfere) -->
+        <canvas
+          bind:this={backdrop}
+          width="64"
+          height="48"
+          aria-hidden="true"
+          class="absolute inset-0 h-full w-full [filter:blur(24px)_brightness(0.6)] [scale:1.15]"
+        ></canvas>
+        <!-- sized to the clip's own shape (full height, width from its aspect
+             ratio) and centered, so its left and right edges feather into
+             the blur rather than meeting it at a hard line. The fade stays
+             inside 7% of the width: the burned-in caption boxes start ~9.4%
+             in (75px of 800), so they're never faded -->
+        <!-- svelte-ignore a11y_media_has_caption -->
+        <video
+          bind:this={video}
+          bind:paused={isPaused}
+          bind:currentTime
+          onended={reset}
+          playsinline
+          preload="auto"
+          class="absolute inset-0 m-auto h-full max-w-full"
+          style="--feather: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: var(--feather); -webkit-mask-image: var(--feather)"
+        >
+          <source src={source} type="video/mp4" />
+        </video>
+      </div>
     {/if}
 
     {#if activeCaption && !isPaused}
