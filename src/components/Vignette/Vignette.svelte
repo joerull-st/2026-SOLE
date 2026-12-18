@@ -7,13 +7,14 @@ school, sport, year and a description of the footwear.
 
 The two panels act as one control. Hovering either one closes the gap between
 them so they read as a single frame; clicking or tapping either one plays the
-athlete's interview across the full width of both, with sound and captions.
+athlete's interview across the full width of both, with sound (captions are
+burned in).
 Hover alone can't start the video because browsers block audio without a click
 or tap. When the clip ends, the frame splits back into the two photos.
 
-The combined frame is 4:3 (two 2:3 panels, the photos' own shape), close to
-the square interviews, which play uncropped on black. An X closes the video,
-and so does scrolling the frame out of view.
+The combined frame is 4:3 (two 2:3 panels, the photos' own shape), the same
+shape as the interviews, so they fill it exactly. Phones get a cut with larger
+captions. An X closes the video, and so does scrolling the frame out of view.
 
 The video's sources only mount once the reader taps, so six vignettes don't
 preload six interviews.
@@ -47,18 +48,16 @@ preload six interviews.
   let currentTime = $state(0);
 
   const number = $derived(String(index + 1).padStart(2, "0"));
-  const source = $derived(athlete.video?.sources?.[0]?.src);
-  const activeCaption = $derived(
-    isActive
-      ? (athlete.video?.parsedCaptions?.find(
-          (cue) => currentTime >= cue.start && currentTime <= cue.end,
-        )?.text ?? "")
-      : "",
-  );
+  // which cut to play, picked on tap: the mobile cut's larger captions below
+  // 768px, where the frame is phone-sized
+  let source = $state("");
 
   async function toggle() {
-    if (!source) return;
+    if (!athlete.video) return;
     if (!isActive) {
+      source = matchMedia("(min-width: 768px)").matches
+        ? athlete.video.desktop
+        : athlete.video.mobile;
       isActive = true;
       // wait for the <video> to mount, then play with sound — the tap is the
       // user gesture that lets the browser allow audio
@@ -95,29 +94,6 @@ preload six interviews.
     currentTime = 0;
   }
 
-  // paint each video frame, cover-cropped, onto a tiny canvas that CSS blurs
-  // up into the fill behind the interview: one decode, always in sync
-  /** @type {HTMLCanvasElement | null} */
-  let backdrop = $state(null);
-  $effect(() => {
-    if (!video || !backdrop) return;
-    const v = video;
-    const ctx = backdrop.getContext("2d");
-    const { width: cw, height: ch } = backdrop;
-    let frameId = 0;
-    const draw = () => {
-      if (ctx && v.readyState >= 2 && v.videoWidth) {
-        const scale = Math.max(cw / v.videoWidth, ch / v.videoHeight);
-        const sw = cw / scale;
-        const sh = ch / scale;
-        ctx.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, cw, ch);
-      }
-      frameId = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => cancelAnimationFrame(frameId);
-  });
-
   // scrolling the frame out of view closes the video back to the diptych
   /** @type {HTMLDivElement | null} */
   let frame = $state(null);
@@ -132,7 +108,7 @@ preload six interviews.
 </script>
 
 <article
-  class="grid grid-cols-1 items-center gap-x-10 gap-y-10 lg:gap-y-0 {mirrored
+  class="grid grid-cols-1 items-center gap-x-10 gap-y-6 lg:gap-y-0 {mirrored
     ? 'lg:grid-cols-[390px_minmax(0,1fr)]'
     : 'lg:grid-cols-[minmax(0,1fr)_390px]'}"
   aria-labelledby="athlete-{index}-name"
@@ -195,61 +171,34 @@ preload six interviews.
     </div>
 
     {#if isActive && source}
-      <div
-        class="absolute inset-0 overflow-hidden bg-black transition-opacity duration-500 {isPaused &&
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={video}
+        bind:paused={isPaused}
+        bind:currentTime
+        onended={reset}
+        playsinline
+        preload="auto"
+        class="absolute inset-0 h-full w-full bg-black object-contain transition-opacity duration-500 {isPaused &&
         currentTime === 0
           ? 'opacity-0'
           : 'opacity-100'}"
       >
-        <!-- blurred, enlarged copy of the playing video fills the bands
-             beside the square interview (bare filter/scale properties, not
-             utilities, so the host page's Tailwind can't interfere) -->
-        <canvas
-          bind:this={backdrop}
-          width="64"
-          height="48"
-          aria-hidden="true"
-          class="absolute inset-0 h-full w-full [filter:blur(24px)_brightness(0.6)] [scale:1.15]"
-        ></canvas>
-        <!-- sized to the clip's own shape (full height, width from its aspect
-             ratio) and centered, so its left and right edges feather into
-             the blur rather than meeting it at a hard line. The fade stays
-             inside 7% of the width: the burned-in caption boxes start ~9.4%
-             in (75px of 800), so they're never faded -->
-        <!-- svelte-ignore a11y_media_has_caption -->
-        <video
-          bind:this={video}
-          bind:paused={isPaused}
-          bind:currentTime
-          onended={reset}
-          playsinline
-          preload="auto"
-          class="absolute inset-0 m-auto h-full max-w-full"
-          style="--feather: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: var(--feather); -webkit-mask-image: var(--feather)"
-        >
-          <source src={source} type="video/mp4" />
-        </video>
-      </div>
-    {/if}
-
-    {#if activeCaption && !isPaused}
-      <span
-        class="font-utility-body-reg-03 absolute inset-x-4 bottom-4 mx-auto w-fit max-w-[90%] rounded bg-black/70 px-3 py-2 text-center text-white"
-        >{activeCaption}</span
-      >
+        <source src={source} type="video/mp4" />
+      </video>
     {/if}
 
     {#if !isActive || isPaused}
-      <!-- play cue sits on the seam between the two panels. Before playback it
-           fades and scales in on hover/focus, in step with the panels closing
-           up; touch screens (no hover) always show it. Paused, it stays up.
-           Centered with inset/margin and scaled with the bare `scale` property
-           rather than translate/scale utilities: the host page's own Tailwind
-           has a `.scale-75` that adds a transform on top of ours. -->
+      <!-- play cue on the seam between the two panels, always shown so the
+           video is discoverable; it grows a little on hover/focus, in step
+           with the panels closing up. Centered with inset/margin and scaled
+           with the bare `scale` property rather than translate/scale
+           utilities: the host page's own Tailwind has a `.scale-75` that adds
+           a transform on top of ours. -->
       <span
-        class="font-utility-label-bold-caps-02 absolute inset-0 m-auto flex h-fit w-fit items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none {isActive
-          ? 'opacity-100'
-          : 'opacity-0 [scale:0.75] group-hover:opacity-100 group-hover:[scale:1] group-has-focus-visible:opacity-100 group-has-focus-visible:[scale:1] [@media(hover:none)]:opacity-100 [@media(hover:none)]:[scale:1]'}"
+        class="font-utility-label-bold-caps-02 absolute inset-0 m-auto flex h-fit w-fit items-center gap-2 rounded-full bg-(--accent) px-4 py-2 text-white shadow-md transition-[scale] duration-300 ease-out motion-reduce:transition-none {isActive
+          ? ''
+          : 'group-hover:[scale:1.08] group-has-focus-visible:[scale:1.08]'}"
       >
         <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"
           ><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg
@@ -299,7 +248,12 @@ preload six interviews.
         ? 'text-white/70'
         : 'text-text-secondary'}"
     >
-      {athlete.grade ? `${athlete.grade} · ` : ""}{athlete.school}
+      <!-- the separator is set larger, in the name's color, on a zero line
+           height so it doesn't make the line taller -->
+      {#if athlete.grade}{athlete.grade}{" "}<span
+          class="text-[1.6em] leading-[0] text-(--accent-text) [vertical-align:-0.12em]"
+          >·</span
+        >{" "}{/if}{athlete.school}
       <!-- sport hidden in the modules for now; still shown in the index -->
       <!-- <br />{athlete.sport} -->
     </p>
@@ -309,8 +263,8 @@ preload six interviews.
             class="hidden lg:inline"
           />{/if}{line}{/each}
     {/snippet}
-    <p class="font-utility-label-bold-caps-01 mt-10 mb-2 text-(--accent-text)">
-      {@render wideBreaks(athlete.footwear)}
+    <p class="font-utility-label-bold-01 mt-6 mb-2 lg:mt-10 text-(--accent-text)">
+      {#each athlete.footwear.split("\n") as line, l}{#if l > 0}<br />{/if}{line}{/each}
     </p>
     {#each athlete.footwearDescription as paragraph, p}
       {@const classes = `font-editorial-body-reg-03 ${dark ? "text-white/85" : "text-text-primary"} ${p === 0 ? "mt-1" : "mt-4"}`}

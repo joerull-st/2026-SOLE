@@ -2,17 +2,20 @@
 @component
 ### HeroWall component
 Full-bleed opening for the Sole of an Athlete package: a wall of the six studio
-portraits in tall columns (3 × 2 on phones). Each portrait slowly drifts in
-scale, and a wave passes across the wall that dissolves each athlete into a
-photo of their shoes and back, echoing the diptychs below. The section label
+portraits in tall columns (2 × 3 on phones). Each portrait slowly drifts in
+scale, and the wall opens on a random mix of portraits and shoe photos, then
+dissolves one random tile at a time between the two, echoing the diptychs
+below. The section label
 and headline sit over a dark scrim at the bottom.
 
-The wall fills the viewport below the sticky site header exactly. Each shoe is
+The hero fills the viewport below the sticky site header. On phones the
+tiles never get shorter than square, so there the title may run below the
+fold. Each shoe is
 centered in its column from `heroShoeFocus` (the shoe's center within its
 photo); on wider screens it's also lifted clear of the headline.
 
-Pure CSS animation, so it runs from the prerendered markup with no JS, and
-readers who prefer reduced motion get the still portrait wall.
+The prerendered markup shows every portrait; the mix and the swaps start once
+the script runs. Readers who prefer reduced motion get a still random mix.
 
 #### Properties
 - athletes: Athlete[] (see src/data/athletes.js)
@@ -44,8 +47,46 @@ readers who prefer reduced motion get the still portrait wall.
     headlineBreaks = undefined,
   } = $props();
 
-  // seconds between neighboring columns as the shoe wave crosses the wall
-  const STAGGER = 2;
+  // which tiles show their shoes. Starts all portraits (the prerendered
+  // markup), then a random mix, then one random tile swaps at a time, always
+  // keeping 2–4 shoes up so the wall stays mixed
+  let shoeUp = $state(/** @type {boolean[]} */ ([]));
+  const SWAP_EVERY = 1600; // ms
+  /** @param {number[]} a */
+  const shuffle = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  $effect(() => {
+    // (reads only the count, so writing shoeUp doesn't re-run this)
+    const n = athletes.length;
+    const all = () => [...Array(n).keys()];
+    const start = shuffle(all());
+    shoeUp = all().map((i) => start.indexOf(i) < n / 2);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // swaps are dealt from a shuffled deck, so every tile turns over once
+    // per round in a random order; a tile whose turn would leave fewer than
+    // 2 or more than 4 shoes up waits for a later slot in the round
+    /** @type {number[]} */
+    let deck = [];
+    let last = -1;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      if (!deck.length) {
+        deck = shuffle(all());
+        if (deck[0] === last) deck.push(/** @type {number} */ (deck.shift()));
+      }
+      const up = shoeUp.filter(Boolean).length;
+      const k = deck.findIndex((i) => (shoeUp[i] ? up > 2 : up < n - 2));
+      const [pick] = deck.splice(Math.max(k, 0), 1);
+      shoeUp[pick] = !shoeUp[pick];
+      last = pick;
+    }, SWAP_EVERY);
+    return () => clearInterval(timer);
+  });
 
   // fill the viewport under the sticky site header (0 if there isn't one)
   let headerHeight = $state(0);
@@ -59,8 +100,7 @@ readers who prefer reduced motion get the still portrait wall.
     return () => observer.disconnect();
   });
 
-  // hand-set headline lines: two lines everywhere except 875–1299px, where
-  // the two-column title sets it on three
+  // hand-set headline lines: three lines below 1300px, two from there up
   const headlineSets = $derived([
     ["hed-2", headlineBreaks?.two ?? headline.split(/(?<=\bathletes)\s+/)],
     ["hed-3", headlineBreaks?.three ?? [headline]],
@@ -84,22 +124,25 @@ readers who prefer reduced motion get the still portrait wall.
 
 <header
   class="relative flex w-full flex-col overflow-hidden bg-black"
-  style="height: calc(100svh - {headerHeight}px)"
+  style="min-height: calc(100svh - {headerHeight}px)"
 >
   <!-- portrait wall: fills whatever height the title block leaves (all of
        it from 1250px up, where the title sits over the wall) -->
-  <div class="relative min-h-0 flex-1">
+  <!-- below 875px the 2 × 3 tiles never get shorter than square: on short
+       phones the title block runs past the bottom of the screen instead -->
+  <div class="relative min-h-[calc((100vw-3px)*1.5+6px)] flex-1 min-[875px]:min-h-0">
   <ul
-    class="absolute inset-0 grid grid-cols-3 grid-rows-2 gap-[3px] min-[875px]:grid-cols-6 min-[875px]:grid-rows-1"
+    class="absolute inset-0 grid grid-cols-2 grid-rows-3 gap-[3px] min-[875px]:grid-cols-6 min-[875px]:grid-rows-1"
     aria-hidden="true"
   >
     {#each athletes as athlete, i}
       <li
         class="tile relative overflow-hidden"
-        style="--i: {i}; --delay: {i * STAGGER}s; --accent: {athlete.accent}; {shoeVars(athlete)}"
+        class:shoe-up={shoeUp[i]}
+        style="--i: {i}; --accent: {athlete.accent}; {shoeVars(athlete)}"
       >
         <!-- anchored near the top: when a tile is wider than the photo (the
-             3 × 2 grid on tablets) the crop comes off the bottom, keeping
+             2 × 3 grid below 875px) the crop comes off the bottom, keeping
              every head in frame -->
         <img
           src={athlete.portrait}
@@ -142,7 +185,7 @@ readers who prefer reduced motion get the still portrait wall.
            the headline however tall the dek column gets -->
       <div class="flex flex-col gap-y-1.5 min-[875px]:col-start-1 min-[875px]:row-start-1 min-[875px]:gap-y-2">
       {#if sectionLabel}
-        <span class="font-utility-label-bold-caps-02 text-white/80 uppercase"
+        <span class="font-utility-label-bold-caps-02 font-graphik-medium! text-[0.75rem]! tracking-[0.12em]! text-white/80 uppercase min-[875px]:text-[0.875rem]!"
           >{sectionLabel}</span
         >
       {/if}
@@ -205,7 +248,7 @@ readers who prefer reduced motion get the still portrait wall.
     class="title absolute inset-x-0 bottom-0 mx-auto flex max-w-[1080px] flex-col items-center gap-y-1.5 px-4 pb-6 text-center md:gap-y-2 md:px-6 md:pb-10"
   >
     {#if sectionLabel}
-      <span class="font-utility-label-bold-caps-02 text-white/80 uppercase"
+      <span class="font-utility-label-bold-caps-02 font-graphik-medium! text-white/80 uppercase"
         >{sectionLabel}</span
       >
     {/if}
@@ -236,12 +279,14 @@ readers who prefer reduced motion get the still portrait wall.
     animation-delay: calc(var(--i) * -3s);
   }
 
-  /* the shoe wave: each column holds its portrait, dissolves to the shoes,
-     then back, one column after the next */
+  /* each tile dissolves between its portrait and its shoes as the script
+     flips .shoe-up */
   .shoe {
     opacity: 0;
-    animation: shoe 12s ease-in-out infinite;
-    animation-delay: calc(var(--delay) + 2.5s);
+    transition: opacity 1s ease-in-out;
+  }
+  .shoe-up .shoe {
+    opacity: 1;
   }
 
   /* Shoe framing. Each tile is a size container, so cqw/cqh are the tile's
@@ -288,7 +333,7 @@ readers who prefer reduced motion get the still portrait wall.
       clip-path: inset(0 0 calc(var(--trim) * 100%) 0);
     }
   }
-  /* tile wider than the photo (e.g. the 3 × 2 grid on tablets): full width
+  /* tile wider than the photo (e.g. the 2 × 3 grid below 875px): full width
      and slid vertically instead */
   @container (min-aspect-ratio: 2/3) {
     .shoe {
@@ -307,12 +352,13 @@ readers who prefer reduced motion get the still portrait wall.
   .title {
     animation: fade-up 1s ease-out 0.5s both;
   }
-  /* headline size: as large as fits its longer line (~13.6em) across the
-     viewport minus side padding, so it always sets on exactly two lines */
+  /* stacked title (below 875px): the three-line headline, as large as fits
+     its longest line (~10.16em) across the viewport minus side padding, up
+     to 72px. Two lines only from 1300px */
   .title {
-    --hed-size: calc((100vw - 32px) / 13.6);
+    --hed-size: min(calc((100vw - 32px) / 10.3), 4.5rem);
   }
-  .hed-3 {
+  .hed-2 {
     display: none;
   }
 
@@ -330,12 +376,6 @@ readers who prefer reduced motion get the still portrait wall.
          (~850px) and the margins 40px (~880px); cqw = the hero's width */
       column-gap: clamp(20px, calc(20px + (100cqw - 762px) / 2), 64px);
       padding-inline: clamp(10px, calc(10px + (100cqw - 762px) / 4), 40px);
-    }
-    .hed-2 {
-      display: none;
-    }
-    .hed-3 {
-      display: inline;
     }
   }
 
@@ -376,6 +416,12 @@ readers who prefer reduced motion get the still portrait wall.
         calc((100vw - 192px - var(--dek-col)) / 14.8)
       );
     }
+    .hed-2 {
+      display: inline;
+    }
+    .hed-3 {
+      display: none;
+    }
   }
 
   @keyframes rise {
@@ -398,20 +444,6 @@ readers who prefer reduced motion get the still portrait wall.
     }
   }
 
-  @keyframes shoe {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    12%,
-    30% {
-      opacity: 1;
-    }
-    42% {
-      opacity: 0;
-    }
-  }
-
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -426,9 +458,11 @@ readers who prefer reduced motion get the still portrait wall.
   @media (prefers-reduced-motion: reduce) {
     .tile,
     .drift,
-    .shoe,
     .title {
       animation: none;
+    }
+    .shoe {
+      transition: none;
     }
   }
 </style>

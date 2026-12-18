@@ -94,7 +94,7 @@ here and the athlete data comes from src/data/athletes.js.
       class="sticky z-10 h-1 bg-[color-mix(in_srgb,var(--accent)_85%,white)]"
       style="top: {headerHeight}px"
     ></div>
-    <div class="h-24 md:h-36" aria-hidden="true"></div>
+    <div class="h-12 md:h-16 lg:h-36" aria-hidden="true"></div>
     <!-- modules run wider than the 1080px article column on big screens so
          the diptych can grow -->
     <div class="mx-auto w-full max-w-[1400px] px-4 md:px-6 lg:px-10">
@@ -106,6 +106,6 @@ here and the athlete data comes from src/data/athletes.js.
     </div>
     <!-- bottom spacing as a spacer, not padding, so the sticky rule stays
          pinned all the way to the band's bottom edge -->
-    <div class="h-24 md:h-36" aria-hidden="true"></div>
+    <div class="h-12 md:h-16 lg:h-36" aria-hidden="true"></div>
   </section>
 {/each}
