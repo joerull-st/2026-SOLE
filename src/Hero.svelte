@@ -7,7 +7,8 @@ puts everything on the wall; "centered" keeps only the title there and sets
 the dek block below it.
 
 #### Optional properties
-- sectionLabel, headline, timestamp, dek, authorName, authorBioUrl: string
+- sectionLabel, headline, timestamp, dek, authorName, authorBioUrl,
+  photographerName: string
 -->
 
 <script>
@@ -24,15 +25,17 @@ the dek block below it.
    *   dek?: string;
    *   authorName?: string;
    *   authorBioUrl?: string;
+   *   photographerName?: string;
    * }}
    */
   let {
     sectionLabel = "Strib Varsity",
-    headline = "Six Minnesota high school athletes tell the stories behind their shoes",
+    headline = "Stories from the sole",
     timestamp = "December 29, 2026",
     dek = "Strib Varsity asked high school athletes to share the meaningful connection they have with their favorite pair of shoes.",
     authorName = "Alicia Tipcke",
     authorBioUrl = "https://www.startribune.com/author/alicia-tipcke/601452754",
+    photographerName = "Jeff Wheeler",
   } = $props();
 
   // Hero title treatment:
@@ -40,6 +43,12 @@ the dek block below it.
   //                two columns on wide ones) — the one in use
   //   "centered" = title centered on the wall, dek block below it
   const HERO_LAYOUT = /** @type {"centered" | "overlay"} */ ("overlay");
+
+  // Headline treatment:
+  //   "lockup"  = "Stories" set big over "from the sole", both lines the
+  //               same width
+  //   "oneline" = "Stories from the sole" on one line, at one size
+  const HEADLINE_STYLE = /** @type {"lockup" | "oneline"} */ ("oneline");
 </script>
 
 <!-- with the overlay layout nothing sits under the wall, so no bottom
@@ -54,20 +63,17 @@ the dek block below it.
     {sectionLabel}
     {headline}
     layout={HERO_LAYOUT}
+    headlineStyle={HEADLINE_STYLE}
     {dek}
     {authorName}
     {authorBioUrl}
+    {photographerName}
     {timestamp}
     headlineBreaks={{
-      two: [
-        "Six Minnesota high school athletes",
-        "tell the stories behind their shoes",
-      ],
-      three: [
-        "Six Minnesota high school",
-        "athletes tell the stories",
-        "behind their shoes",
-      ],
+      // `wide` is the "oneline" headline, `narrow` the "lockup" (its
+      // first line set bigger; see .hed-lead in HeroWall)
+      wide: ["Stories from the sole"],
+      narrow: ["Stories", "from the sole"],
     }}
     dekBreaks={{
       three: [
@@ -109,28 +115,30 @@ the dek block below it.
             {dek}
           </h2>
 
-          <!-- byline (only the name is linked, no underline) -->
-          <div
-            class="
-              mt-6 flex flex-col gap-x-1 gap-y-0.5
-              md:flex-row md:items-center
-            "
-          >
-            {#if authorName}
-              <p class="font-utility-label-bold-02 text-text-primary">
-                By {#if authorBioUrl}<a
-                    href={authorBioUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="no-underline hover:text-text-secondary"
-                    >{authorName}</a
-                  >{:else}{authorName}{/if}
-              </p>
-            {/if}
-            <span class="font-utility-label-reg-02 text-text-secondary">
-              The Minnesota Star Tribune
+          <!-- credits: "By Alicia Tipcke, photos by Jeff Wheeler" /
+               "The Minnesota Star Tribune" (only the author is linked) -->
+          <p class="font-utility-label-reg-02 mt-6 text-text-secondary">
+            <span class="whitespace-nowrap">
+              {#if authorName}
+                By <span class="font-utility-label-bold-02 text-text-primary"
+                  >{#if authorBioUrl}<a
+                      href={authorBioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="no-underline hover:text-text-secondary"
+                      >{authorName}</a
+                    >{:else}{authorName}{/if}</span
+                >{#if photographerName},{/if}
+              {/if}
+              {#if photographerName}
+                {authorName ? "photos" : "Photos"} by <span
+                  class="font-utility-label-bold-02 text-text-primary"
+                  >{photographerName}</span
+                >
+              {/if}
             </span>
-          </div>
+            <br />The Minnesota Star Tribune
+          </p>
 
           <!-- date -->
           {#if timestamp}

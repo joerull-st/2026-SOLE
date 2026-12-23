@@ -22,7 +22,9 @@ Screen sizes used in this file:
   below 875px  phones: 2 × 3 wall, title stacked under it on black
   875–1249px   tablets: 6 columns, two-column title under the wall
   1250px+      title sits over the bottom of the wall
-  1300px+      wide: two-line headline (three lines below this)
+  1300px+      wide
+The headline is a two-line lockup at every width: "Stories" set big
+over "from the sole", both lines the same width.
 
 #### Properties
 - athletes: Athlete[] (see src/data/athletes.js)
@@ -31,9 +33,14 @@ Screen sizes used in this file:
     "centered": only the label and headline, centered at the bottom of
     the wall
     "overlay": label, headline, dek, byline and date on the wall
-- dek, authorName, authorBioUrl, timestamp: string (used by "overlay")
-- headlineBreaks: { two: string[]; three: string[] } — hand-set headline
-  lines
+- dek, authorName, authorBioUrl, photographerName, timestamp: string
+  (used by "overlay")
+- headlineStyle: "lockup" | "oneline" — which headline treatment to show
+    "lockup": `narrow` lines, the first set bigger so both lines are the
+    same width
+    "oneline": `wide` lines, one line at one size
+- headlineBreaks: { wide: string[]; narrow: string[] } — hand-set
+  headline lines for the two treatments
 - dekBreaks: { three: string[]; four: string[] } — hand-set dek lines; the
   column shows the three-line set when it's wide enough, else four
 -->
@@ -50,9 +57,11 @@ Screen sizes used in this file:
    *   dek?: string;
    *   authorName?: string;
    *   authorBioUrl?: string;
+   *   photographerName?: string;
    *   timestamp?: string;
    *   dekBreaks?: { three: string[]; four: string[] };
-   *   headlineBreaks?: { two: string[]; three: string[] };
+   *   headlineBreaks?: { wide: string[]; narrow: string[] };
+   *   headlineStyle?: "lockup" | "oneline";
    * }}
    */
   let {
@@ -63,9 +72,11 @@ Screen sizes used in this file:
     dek = "",
     authorName = "",
     authorBioUrl = "",
+    photographerName = "",
     timestamp = "",
     dekBreaks = undefined,
     headlineBreaks = undefined,
+    headlineStyle = "lockup",
   } = $props();
 
   // ------------------------------------------------------------
@@ -149,13 +160,14 @@ Screen sizes used in this file:
 
   // ------------------------------------------------------------
   // HEADLINE LINES
-  // Both sets are rendered; CSS shows one: three lines below
-  // 1300px (.hed-3), two lines from there up (.hed-2).
+  // Both sets are rendered; CSS shows the one headlineStyle picks:
+  // "lockup" shows the two-line .hed-narrow set (its first line gets
+  // .hed-lead, set bigger); "oneline" shows the one-line .hed-wide set.
   // ------------------------------------------------------------
 
   const headlineSets = $derived([
-    ["hed-2", headlineBreaks?.two ?? headline.split(/(?<=\bathletes)\s+/)],
-    ["hed-3", headlineBreaks?.three ?? [headline]],
+    ["hed-wide", headlineBreaks?.wide ?? [headline]],
+    ["hed-narrow", headlineBreaks?.narrow ?? [headline]],
   ]);
 
   // ------------------------------------------------------------
@@ -256,39 +268,39 @@ Screen sizes used in this file:
          below 875px   stacked under the wall, on black
          875–1249px    two columns, still under the wall on black
          1250px+       two columns over the bottom of the wall
-         Left column: label + headline. Right column: dek, byline,
-         date, bottom-aligned with the headline.
+         Left column: label + headline, at the left page margin. Right
+         column: dek, byline, date, at the right page margin, with the
+         date's baseline on the headline's last baseline.
          ============================================================ -->
     <div
       class="
-        title relative flex flex-col items-start gap-y-1.5
-        bg-black px-4 pt-[17px] pb-6 text-left
+        title {headlineStyle === 'oneline' ? 'hed-oneline' : ''}
+        relative flex flex-col items-start gap-y-1.5 bg-black px-4 pt-[17px] pb-6 text-left
 
         min-[875px]:grid min-[875px]:grid-cols-[minmax(0,1fr)_var(--dek-col)]
-        min-[875px]:items-end min-[875px]:gap-x-10 min-[875px]:gap-y-0
-        min-[875px]:px-10 min-[875px]:pt-6 min-[875px]:pb-10
+        min-[875px]:items-start
+        min-[875px]:gap-x-16 min-[875px]:gap-y-2
+        min-[875px]:pt-6 min-[875px]:pb-10
 
         min-[1250px]:absolute min-[1250px]:inset-x-0 min-[1250px]:bottom-0
-        min-[1250px]:bg-transparent min-[1250px]:pt-0
-
-        min-[1300px]:gap-x-16 min-[1300px]:px-16 min-[1300px]:pb-12
+        min-[1250px]:bg-transparent min-[1250px]:pt-0 min-[1250px]:pb-6
       "
     >
-      <!-- LEFT: label and headline travel together, so the label stays
-           tight to the headline however tall the dek column gets -->
-      <div
-        class="
-          flex flex-col gap-y-1.5
-          min-[875px]:col-start-1 min-[875px]:row-start-1 min-[875px]:gap-y-2
-        "
-      >
+      <!-- LEFT: label and headline. Stacked on phones; from 875px this
+           wrapper steps aside (`contents`) so the label and headline become
+           their own grid rows, letting the dek start level with the
+           headline rather than the label:
+             row 1  label
+             row 2  headline | dek -->
+      <div class="flex flex-col gap-y-1.5 min-[875px]:contents">
         {#if sectionLabel}
           <!-- "Strib Varsity": 12px with extra letter-spacing on phones,
                14px from 875px -->
           <span
             class="
-              font-utility-label-bold-caps-02 font-graphik-medium!
+              hed-label font-utility-label-bold-caps-02 font-graphik-medium!
               text-[0.75rem]! tracking-[0.12em]! text-white/80 uppercase
+              min-[875px]:col-start-1 min-[875px]:row-start-1
               min-[875px]:text-[0.875rem]!
             "
             >{sectionLabel}</span
@@ -299,12 +311,13 @@ Screen sizes used in this file:
         <h1
           class="
             font-editorial-news-heading-01 font-publico-headline-condensed-black!
-            text-(length:--hed-size)! leading-[1.02]! text-white!
+            text-(length:--hed-size)! leading-[0.88]! text-white!
+            min-[875px]:col-start-1 min-[875px]:row-start-2
           "
         >
           {#each headlineSets as [cls, lines]}<span class={cls}
               >{#each lines as line, l}{#if l > 0}{" "}<br />{/if}<span
-                  class="whitespace-nowrap">{line}</span
+                  class="whitespace-nowrap {cls === 'hed-narrow' && l === 0 ? 'hed-lead' : ''}">{line}</span
                 >{/each}</span
             >{/each}
         </h1>
@@ -314,7 +327,7 @@ Screen sizes used in this file:
       <div
         class="
           dek-col mt-3 flex w-full max-w-[560px] flex-col
-          min-[875px]:col-start-2 min-[875px]:row-start-1
+          min-[875px]:col-start-2 min-[875px]:row-start-2
           min-[875px]:mt-0 min-[875px]:max-w-none
         "
       >
@@ -323,7 +336,6 @@ Screen sizes used in this file:
             class="
               font-utility-body-reg-03 text-[1.0625rem]! leading-[1.3]!
               text-pretty text-white/85
-              min-[875px]:max-[1300px]:text-[1rem]!
             "
           >
             {#if dekBreaks}
@@ -342,26 +354,49 @@ Screen sizes used in this file:
           </p>
         {/if}
 
-        <!-- byline (only the name is linked) -->
-        {#if authorName}
-          <p
-            class="font-utility-label-reg-02 mt-4 text-[0.8125rem]! text-white/70"
+        <!-- ============================================================
+             CREDITS, at every width:
+               "By Alicia Tipcke, photos by Jeff Wheeler"
+               "The Minnesota Star Tribune"
+             Only the author's name is linked.
+             ============================================================ -->
+        {#snippet author()}
+          {#if authorBioUrl}<a
+              href={authorBioUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="
+                font-utility-label-bold-02 text-[0.8125rem]! text-white
+                no-underline hover:text-white/75
+              ">{authorName}</a
+            >{:else}<span
+              class="font-utility-label-bold-02 text-[0.8125rem]! text-white"
+              >{authorName}</span
+            >{/if}
+        {/snippet}
+        {#snippet photographer()}
+          <span class="font-utility-label-bold-02 text-[0.8125rem]! text-white"
+            >{photographerName}</span
           >
-            By {#if authorBioUrl}<a
-                href={authorBioUrl}
-                target="_blank"
-                rel="noreferrer"
-                class="
-                  font-utility-label-bold-02 text-[0.8125rem]! text-white
-                  no-underline hover:text-white/75
-                ">{authorName}</a
-              >{:else}<span
-                class="font-utility-label-bold-02 text-[0.8125rem]! text-white"
-                >{authorName}</span
-              >{/if}
-            <span class="whitespace-nowrap">The Minnesota Star Tribune</span>
-          </p>
-        {/if}
+        {/snippet}
+
+        <!-- more space above the credits on phones (24px), 16px side by side -->
+        <p
+          class="
+            font-utility-label-reg-02 mt-6 text-[0.8125rem]! text-white/70
+            min-[875px]:mt-4
+          "
+        >
+          <span class="whitespace-nowrap">
+            {#if authorName}
+              By {@render author()}{#if photographerName},{/if}
+            {/if}
+            {#if photographerName}
+              {authorName ? "photos" : "Photos"} by {@render photographer()}
+            {/if}
+          </span>
+          <br />The Minnesota Star Tribune
+        </p>
 
         <!-- date -->
         {#if timestamp}
@@ -410,11 +445,6 @@ Screen sizes used in this file:
 </header>
 
 <style>
-  /* lets the title size its gap and margins off the hero's width (cqw) */
-  header {
-    container-type: inline-size;
-  }
-
   /* ============================================================
      WALL ANIMATION
      ============================================================ */
@@ -521,56 +551,138 @@ Screen sizes used in this file:
     animation: fade-up 1s ease-out 0.5s both;
   }
 
-  /* PHONES (below 875px): stacked title, three-line headline, as large as
-     fits its longest line (~10.16em) across the screen minus side
-     padding, up to 72px */
-  .title {
-    --hed-size: min(calc((100vw - 32px) / 10.3), 4.5rem);
-  }
-  .hed-2 {
+  /* Sizes below are worked out from the headline's measured widths in
+     this font: "Stories from" (the longer narrow line) ~4.85em, "Stories
+     from the sole" on one line ~8.03em. Each divides the space available
+     by a little more than that, so the line fills it with a hair to spare. */
+
+  /* HEADLINE LOCKUP, at every width:
+       Stories          <- .hed-lead, set 1.894× bigger
+       from the sole
+     In this font "from the sole" is ~5.146em wide and "Stories" ~2.717em,
+     so scaling "Stories" by 5.146 / 2.717 = 1.894 makes both lines the
+     same width. --hed-size is the size of the second line; the lockup is
+     sized so its width fills the space (divided by 5.25 for a hair to
+     spare), up to 84px, which keeps it about as tall as the dek block.
+     (.hed-wide, the one-line set, shows only with .hed-oneline; see the
+     ONE-LINE HEADLINE section further down.) */
+  .hed-wide {
     display: none;
   }
+  .hed-lead {
+    font-size: calc(var(--hed-size) * 1.894);
+  }
+  .title {
+    --hed-size: min(calc((100vw - 32px) / 5.25), 5.25rem);
+  }
 
-  /* TABLETS AND SMALL LAPTOPS (875–1299px): two columns, three-line
-     headline held at a fixed 47px. Its longest line is ~10.16em = 478px,
-     so the gap and side margins give way instead. The dek drops to 16px
-     so its four-line set (~242px) fits a 244px column */
-  @media (min-width: 875px) and (max-width: 1299px) {
+  /* TABLETS (875–1029px), title on black under the photos: snapped to the photo columns like desktop, but split three
+     and three, since two photos are too narrow for the dek here. The
+     dek column spans photos four to six, (100vw - 15px) / 2 + 6px, less
+     --inset each side. The headline fills photos one to three, between
+     the left inset and the dek's inset, and sizes to fit: "from the
+     sole" is 5.146em wide (5.2 leaves a hair of room), up to its 84px cap */
+  @media (min-width: 875px) and (max-width: 1029px) {
     .title {
-      --hed-size: 47px;
-      --dek-col: 244px;
-      /* spare width beyond the tightest fit (headline 478 + dek 244 +
-         20px gap + 10px margins = 762px) is split half to the gap between
-         the columns, half to the side margins, until the gap reaches 64px
-         (~850px) and the margins 40px (~880px); cqw = the hero's width */
-      column-gap: clamp(20px, calc(20px + (100cqw - 762px) / 2), 64px);
-      padding-inline: clamp(10px, calc(10px + (100cqw - 762px) / 4), 40px);
+      --inset: 40px;
+      --dek-col: calc((100vw - 15px) / 2 + 6px - 2 * var(--inset));
+      --hed-size: min(
+        calc(((100vw - 15px) / 2 + 9px - 2 * var(--inset)) / 5.2),
+        5.25rem
+      );
+      padding-inline: var(--inset);
     }
   }
 
-  /* WIDE (1300px+): two-line headline, sized to fill its column */
-  @media (min-width: 1300px) {
+  /* LAPTOPS AND DESKTOP (1030px+; the title moves over the photos at
+     1250): both blocks snap to the photo columns, split four and two
+     (from 1030 the two-photo dek column is wide enough for its four-line
+     set). The same inset, --inset, sits left of the headline
+     and right of the dek. The dek column spans the last two photos,
+     (100vw - 15px) / 3 + 3px with their 3px gaps, less that inset on
+     each side, so it starts --inset in from the edge of photo five */
+  @media (min-width: 1030px) {
     .title {
-      /* never narrower than the four-line dek, so it can't go to five */
-      --dek-col: max(22vw, 260px);
-      /* headline column = viewport - side padding (128) - gap (64) - dek
-         column, set a little looser than it would need to fit */
-      --hed-size: min(5rem, calc((100vw - 192px - var(--dek-col)) / 14.8));
+      --inset: clamp(40px, 3vw, 64px);
+      --dek-col: calc((100vw - 15px) / 3 + 3px - 2 * var(--inset));
+      padding-inline: var(--inset);
     }
-    .hed-2 {
+  }
+
+  /* side by side (875px+), the dek column sits at the bottom of the
+     headline's row, lifted so the date's baseline lands on the baseline
+     of "from the sole". That baseline sits (line height 0.88 - ascent
+     0.91 + descent 0.22) / 2 = 0.095em above the bottom of the headline
+     box, and the date's baseline 2.9px above the bottom of its own box.
+     Change the headline's line height and this needs re-measuring */
+  @media (min-width: 875px) {
+    .dek-col {
+      align-self: end;
+      margin-bottom: calc(var(--hed-size) * 0.095 - 2.9px);
+    }
+  }
+
+  /* ============================================================
+     ONE-LINE HEADLINE (headlineStyle "oneline")
+     "Stories from the sole" on one line, ~8.03em wide in this font
+     (divided by 8.15 for a hair to spare), up to 96px (120px from
+     1250px) so it doesn't run too wide on big screens.
+       phones: the two-line lockup instead, as with "lockup"
+       875–1249px: runs across the title, dek block underneath
+       1250px+: headline at the left, dek column at the right, the
+       headline filling the space between
+     ============================================================ */
+  @media (min-width: 875px) {
+    .hed-oneline .hed-wide {
       display: inline;
     }
-    .hed-3 {
+    .hed-oneline .hed-narrow {
       display: none;
     }
   }
 
-  /* bottom-align the dek column so the date sits on the headline's last
-     baseline: lift it by the gap between the two line boxes' baselines,
-     which grows with the headline size (measured: 0.175em - 3.4px) */
-  @media (min-width: 875px) {
-    .dek-col {
-      margin-bottom: calc(var(--hed-size) * 0.175 - 3.4px);
+  @media (min-width: 875px) and (max-width: 1249px) {
+    .title.hed-oneline {
+      --hed-size: min(calc((100vw - 2 * var(--inset)) / 8.15), 6rem);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hed-oneline .dek-col {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+      width: min(100%, 30rem);
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+  }
+
+  /* 1250px+: not snapped to the photo columns like the lockup. The dek
+     column is 22vw (never under 260px) at the right inset, and the
+     headline fills what's left beside it, less the 64px gap, up to 120px.
+     The dek block is taller than one line of headline, so it
+     spans both rows (label, headline) and the label and headline sink
+     to the bottom of the first row's extra space, keeping the date's
+     baseline on the headline's (same 0.095em math as the lockup) */
+  @media (min-width: 1250px) {
+    .title.hed-oneline {
+      --dek-col: max(22vw, 260px);
+      --hed-size: min(
+        calc((100vw - 2 * var(--inset) - var(--dek-col) - 4rem) / 8.15),
+        7.5rem
+      );
+      grid-template-rows: 1fr auto;
+    }
+    .hed-oneline .dek-col {
+      grid-row: 1 / span 2;
+    }
+    .hed-oneline h1 {
+      align-self: end;
+    }
+    /* the eyebrow sits at the top, its letters level with the top of the
+       summary's first line; the space above the headline takes up the rest */
+    .hed-oneline .hed-label {
+      align-self: start;
+      margin-top: 1.8px; /* 14px caps vs the dek's 17px text, measured */
     }
   }
 
@@ -582,6 +694,7 @@ Screen sizes used in this file:
   .dek-3 {
     display: none;
   }
+
   @container (min-width: 336px) {
     .dek-3 {
       display: inline;
