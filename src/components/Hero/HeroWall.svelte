@@ -162,13 +162,14 @@ over "from the sole", both lines the same width.
   // HEADLINE LINES
   // Both sets are rendered; CSS shows the one headlineStyle picks:
   // "lockup" shows the two-line .hed-narrow set (its first line gets
-  // .hed-lead, set bigger); "oneline" shows the one-line .hed-wide set.
+  // .hed-lead, set bigger); "oneline" shows the one-line .hed-wide set
+  // from 875px, and the lockup on phones.
   // ------------------------------------------------------------
 
-  const headlineSets = $derived([
+  const headlineSets = $derived(/** @type {[string, string[]][]} */ ([
     ["hed-wide", headlineBreaks?.wide ?? [headline]],
     ["hed-narrow", headlineBreaks?.narrow ?? [headline]],
-  ]);
+  ]));
 
   // ------------------------------------------------------------
   // SHOE FRAMING
