@@ -15,6 +15,25 @@ here and the athlete data comes from src/data/athletes.js.
   import AthleteIndex from "./components/Vignette/AthleteIndex.svelte";
   import { athletes } from "./data/athletes.js";
 
+  // Story order, shared by the index nav and the bands so the two always
+  // match. Picked for the most color contrast between neighboring bands:
+  // every adjacent pair is warm next to cool or far apart in hue, so the
+  // close pairs (Reagan's green / Isley's teal, Jonathan's navy / Tenley's
+  // purple) never touch. The hero keeps the athletes.js order.
+  const STORY_ORDER = [
+    "Isley Ripperger",
+    "Maya Beumer",
+    "Reagan Rodberg",
+    "Tenley Updike",
+    "Kaydence Fjerstad",
+    "Jonathan Valvi",
+  ];
+  const storyAthletes = STORY_ORDER.map((name) => {
+    const athlete = athletes.find((a) => a.name === name);
+    if (!athlete) throw new Error(`STORY_ORDER: no athlete named ${name}`);
+    return athlete;
+  });
+
   // Height of the sticky site header, so each colored rule can pin just
   // under it (0 if there's no header on the page)
   let headerHeight = $state(0);
@@ -82,7 +101,7 @@ Version 12.18.100
   <section class="pb-16 md:pb-24">
     <Grid>
       <GridRow>
-        <AthleteIndex {athletes} />
+        <AthleteIndex athletes={storyAthletes} />
       </GridRow>
     </Grid>
   </section>
@@ -94,8 +113,8 @@ Version 12.18.100
      top rule (in their color) sticks under the site header while
      the band is on screen. The last band also closes with a rule.
      ============================================================ -->
-{#each athletes as athlete, i}
-  {@const isLast = i === athletes.length - 1}
+{#each storyAthletes as athlete, i}
+  {@const isLast = i === storyAthletes.length - 1}
   <section
     id="athlete-{i + 1}"
     class="
