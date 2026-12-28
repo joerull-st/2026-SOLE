@@ -38,11 +38,13 @@ over "from the sole", both lines the same width.
 - headlineStyle: "lockup" | "oneline" — which headline treatment to show
     "lockup": `narrow` lines, the first set bigger so both lines are the
     same width
-    "oneline": `wide` lines, one line at one size
-- headlineBreaks: { wide: string[]; narrow: string[] } — hand-set
-  headline lines for the two treatments
-- dekBreaks: { three: string[]; four: string[] } — hand-set dek lines; the
-  column shows the three-line set when it's wide enough, else four
+    "oneline": `wide` lines, one line at one size; on phones the `phone`
+    lines, at one size (falls back to `narrow`)
+- headlineBreaks: { wide: string[]; narrow: string[]; phone?: string[] } —
+  hand-set headline lines for the treatments
+- dekBreaks: { wide: string[]; narrow: string[] } — hand-set dek lines; the
+  column shows the `wide` set (fewer, longer lines) when it's wide enough,
+  else `narrow`
 -->
 
 <script>
@@ -59,8 +61,8 @@ over "from the sole", both lines the same width.
    *   authorBioUrl?: string;
    *   photographerName?: string;
    *   timestamp?: string;
-   *   dekBreaks?: { three: string[]; four: string[] };
-   *   headlineBreaks?: { wide: string[]; narrow: string[] };
+   *   dekBreaks?: { wide: string[]; narrow: string[] };
+   *   headlineBreaks?: { wide: string[]; narrow: string[]; phone?: string[] };
    *   headlineStyle?: "lockup" | "oneline";
    * }}
    */
@@ -163,12 +165,13 @@ over "from the sole", both lines the same width.
   // Both sets are rendered; CSS shows the one headlineStyle picks:
   // "lockup" shows the two-line .hed-narrow set (its first line gets
   // .hed-lead, set bigger); "oneline" shows the one-line .hed-wide set
-  // from 875px, and the lockup on phones.
+  // from 875px, and the .hed-phone set (every line the same size) on phones.
   // ------------------------------------------------------------
 
   const headlineSets = $derived(/** @type {[string, string[]][]} */ ([
     ["hed-wide", headlineBreaks?.wide ?? [headline]],
     ["hed-narrow", headlineBreaks?.narrow ?? [headline]],
+    ["hed-phone", headlineBreaks?.phone ?? headlineBreaks?.narrow ?? [headline]],
   ]));
 
   // ------------------------------------------------------------
@@ -340,9 +343,10 @@ over "from the sole", both lines the same width.
             "
           >
             {#if dekBreaks}
-              <!-- hand-set breaks: three lines when the column fits them,
-                   otherwise four (see .dek-3 / .dek-4 below) -->
-              {#each [["dek-3", dekBreaks.three], ["dek-4", dekBreaks.four]] as [cls, lines]}
+              <!-- hand-set breaks: the longer-lined set when the column
+                   fits it, otherwise the shorter (see .dek-wide /
+                   .dek-narrow below) -->
+              {#each [["dek-wide", dekBreaks.wide], ["dek-narrow", dekBreaks.narrow]] as [cls, lines]}
                 <span class={cls}
                   >{#each lines as line, l}{#if l > 0}{" "}<br />{/if}<span
                       class="whitespace-nowrap">{line}</span
@@ -567,7 +571,8 @@ over "from the sole", both lines the same width.
      spare), up to 84px, which keeps it about as tall as the dek block.
      (.hed-wide, the one-line set, shows only with .hed-oneline; see the
      ONE-LINE HEADLINE section further down.) */
-  .hed-wide {
+  .hed-wide,
+  .hed-phone {
     display: none;
   }
   .hed-lead {
@@ -597,7 +602,7 @@ over "from the sole", both lines the same width.
 
   /* LAPTOPS AND DESKTOP (1030px+; the title moves over the photos at
      1250): both blocks snap to the photo columns, split four and two
-     (from 1030 the two-photo dek column is wide enough for its four-line
+     (from 1030 the two-photo dek column is wide enough for its narrow
      set). The same inset, --inset, sits left of the headline
      and right of the dek. The dek column spans the last two photos,
      (100vw - 15px) / 3 + 3px with their 3px gaps, less that inset on
@@ -628,11 +633,23 @@ over "from the sole", both lines the same width.
      "Stories from the sole" on one line, ~8.03em wide in this font
      (divided by 8.15 for a hair to spare), up to 96px (120px from
      1250px) so it doesn't run too wide on big screens.
-       phones: the two-line lockup instead, as with "lockup"
+       phones: two lines at one size, "Stories from / the sole" (the
+       .hed-phone set), sized so "Stories from" (~4.85em) fills the width
        875–1249px: runs across the title, dek block underneath
        1250px+: headline at the left, dek column at the right, the
        headline filling the space between
      ============================================================ */
+  @media (max-width: 874px) {
+    .title.hed-oneline {
+      --hed-size: min(calc((100vw - 32px) / 4.95), 6rem);
+    }
+    .hed-oneline .hed-narrow {
+      display: none;
+    }
+    .hed-oneline .hed-phone {
+      display: inline;
+    }
+  }
   @media (min-width: 875px) {
     .hed-oneline .hed-wide {
       display: inline;
@@ -687,20 +704,20 @@ over "from the sole", both lines the same width.
     }
   }
 
-  /* dek line sets: the longest three-line line is ~334px at 17px and the
-     longest four-line line ~257px, so switch on the column's own width */
+  /* dek line sets: the longest `wide` line is ~313px at 17px and the
+     longest `narrow` line ~244px, so switch on the column's own width */
   .dek-col {
     container-type: inline-size;
   }
-  .dek-3 {
+  .dek-wide {
     display: none;
   }
 
-  @container (min-width: 336px) {
-    .dek-3 {
+  @container (min-width: 316px) {
+    .dek-wide {
       display: inline;
     }
-    .dek-4 {
+    .dek-narrow {
       display: none;
     }
   }

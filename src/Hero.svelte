@@ -32,7 +32,7 @@ the dek block below it.
     sectionLabel = "Strib Varsity",
     headline = "Stories from the sole",
     timestamp = "December 29, 2026",
-    dek = "Strib Varsity asked high school athletes to share the meaningful connection they have with their favorite pair of shoes.",
+    dek = "Six Minnesota high school athletes share how their favorite pair of shoes came to represent the people they love and the dreams they chase.",
     authorName = "Alicia Tipcke",
     authorBioUrl = "https://www.startribune.com/author/alicia-tipcke/601452754",
     photographerName = "Jeff Wheeler",
@@ -71,21 +71,25 @@ the dek block below it.
     {timestamp}
     headlineBreaks={{
       // `wide` is the "oneline" headline, `narrow` the "lockup" (its
-      // first line set bigger; see .hed-lead in HeroWall)
+      // first line set bigger; see .hed-lead in HeroWall), `phone` the
+      // "oneline" headline on phones (both lines the same size)
       wide: ["Stories from the sole"],
       narrow: ["Stories", "from the sole"],
+      phone: ["Stories from", "the sole"],
     }}
     dekBreaks={{
-      three: [
-        "Strib Varsity asked high school athletes to",
-        "share the meaningful connection they",
-        "have with their favorite pair of shoes.",
+      wide: [
+        "Six Minnesota high school athletes",
+        "share how their favorite pair of shoes",
+        "came to represent the people they love",
+        "and the dreams they chase.",
       ],
-      four: [
-        "Strib Varsity asked high school",
-        "athletes to share the meaningful",
-        "connection they have with their",
-        "favorite pair of shoes.",
+      narrow: [
+        "Six Minnesota high school",
+        "athletes share how their",
+        "favorite pair of shoes came to",
+        "represent the people they love",
+        "and the dreams they chase.",
       ],
     }}
   />
