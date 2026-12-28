@@ -15,6 +15,10 @@ or tap. When the clip ends, the frame splits back into the two photos.
 The combined frame is 4:3 (two 2:3 panels, the photos' own shape), the same
 shape as the interviews, so they fill it exactly. Phones get a cut with larger
 captions. An X closes the video, and so does scrolling the frame out of view.
+A control bar along the bottom of the frame has play/pause, a scrub bar that
+seeks back and forth (drag, tap, or arrow keys for 5-second jumps), and a mute
+button with a volume slider (the slider is hidden on touch devices: iOS ignores
+a page's volume setting, so mute is the only control that works there).
 
 The video's sources only mount once the reader taps, so six vignettes don't
 preload six interviews.
@@ -46,6 +50,13 @@ preload six interviews.
   let isActive = $state(false);
   let isPaused = $state(true);
   let currentTime = $state(0);
+  let duration = $state(0);
+  // true while the reader is dragging the scrub bar
+  let isScrubbing = $state(false);
+  let volume = $state(1);
+  let isMuted = $state(false);
+  // shown on the volume slider: empty when muted
+  const level = $derived(isMuted ? 0 : volume);
 
   const number = $derived(String(index + 1).padStart(2, "0"));
   // which cut to play, picked on tap: the mobile cut's larger captions below
@@ -64,6 +75,7 @@ preload six interviews.
       await Promise.resolve();
       requestAnimationFrame(() => {
         if (!video) return;
+        isMuted = false;
         video.muted = false;
         video.currentTime = 0;
         video.play();
@@ -91,8 +103,28 @@ preload six interviews.
   function reset() {
     video?.pause();
     isActive = false;
+    isScrubbing = false;
     currentTime = 0;
   }
+
+  /** @param {Event} e */
+  function seek(e) {
+    if (!video) return;
+    video.currentTime = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value);
+  }
+
+  // arrow keys jump 5 seconds, rather than the browser's 1% of the clip
+  /** @param {KeyboardEvent} e */
+  function seekKey(e) {
+    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    if (!step || !video) return;
+    e.preventDefault();
+    video.currentTime = Math.min(Math.max(video.currentTime + step, 0), duration);
+  }
+
+  /** @param {number} t */
+  const clock = (t) =>
+    `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
   // scrolling the frame out of view closes the video back to the diptych
   /** @type {HTMLDivElement | null} */
@@ -176,11 +208,17 @@ preload six interviews.
         bind:this={video}
         bind:paused={isPaused}
         bind:currentTime
-        onended={reset}
+        bind:duration
+        bind:volume
+        bind:muted={isMuted}
+        onended={() => {
+          if (!isScrubbing) reset();
+        }}
         playsinline
         preload="auto"
         class="absolute inset-0 h-full w-full bg-black object-contain transition-opacity duration-500 {isPaused &&
-        currentTime === 0
+        currentTime === 0 &&
+        !isScrubbing
           ? 'opacity-0'
           : 'opacity-100'}"
       >
@@ -188,7 +226,7 @@ preload six interviews.
       </video>
     {/if}
 
-    {#if !isActive || isPaused}
+    {#if !isActive || (isPaused && !isScrubbing)}
       <!-- play cue on the seam between the two panels, always shown so the
            video is discoverable; it grows a little on hover/focus, in step
            with the panels closing up. Centered with inset/margin and scaled
@@ -207,6 +245,103 @@ preload six interviews.
       </span>
     {/if}
   </button>
+
+  {#if isActive && duration > 0}
+    <!-- control bar: outside the play button, since a control can't sit
+         inside one. Range inputs are tall for an easy grab; the drawn track
+         is thin. -->
+    <div
+      class="controls absolute inset-x-0 bottom-0 flex items-center gap-1 px-1.5 pb-1 text-white"
+    >
+      <button
+        type="button"
+        onclick={toggle}
+        class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
+        aria-label={isPaused ? `Play interview with ${athlete.name}` : `Pause interview with ${athlete.name}`}
+      >
+        <svg viewBox="0 0 12 12" class="h-[18px] w-[18px]" aria-hidden="true">
+          {#if isPaused}
+            <path d="M2.5 1l8 5-8 5z" fill="currentColor" />
+          {:else}
+            <path d="M2.5 1h2.5v10H2.5zM7 1h2.5v10H7z" fill="currentColor" />
+          {/if}
+        </svg>
+      </button>
+
+      <input
+        type="range"
+        class="min-w-0 flex-1"
+        min="0"
+        max={duration}
+        step="any"
+        value={currentTime}
+        oninput={seek}
+        onkeydown={seekKey}
+        onpointerdown={() => (isScrubbing = true)}
+        onpointerup={() => (isScrubbing = false)}
+        onpointercancel={() => (isScrubbing = false)}
+        onblur={() => (isScrubbing = false)}
+        style:--progress="{(currentTime / duration) * 100}%"
+        aria-label="Seek interview with {athlete.name}"
+        aria-valuetext="{clock(currentTime)} of {clock(duration)}"
+      />
+
+      <button
+        type="button"
+        onclick={() => {
+          isMuted = !isMuted;
+          // unmuting at zero volume would stay silent
+          if (!isMuted && volume === 0) volume = 1;
+        }}
+        class="ml-1 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
+        aria-label={level === 0 ? "Unmute" : "Mute"}
+      >
+        <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true">
+          <path d="M1.5 5.5h3l4-3.5v12l-4-3.5h-3z" fill="currentColor" />
+          {#if level === 0}
+            <path
+              d="M11 5.5l4 5M15 5.5l-4 5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          {:else}
+            <path
+              d="M11 5.5a3.5 3.5 0 0 1 0 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            {#if level > 0.5}
+              <path
+                d="M12.75 3a7 7 0 0 1 0 10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            {/if}
+          {/if}
+        </svg>
+      </button>
+      <input
+        type="range"
+        class="volume w-16 shrink-0 min-[875px]:w-20"
+        min="0"
+        max="1"
+        step="0.05"
+        value={level}
+        oninput={(e) => {
+          volume = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value);
+          isMuted = volume === 0;
+        }}
+        style:--progress="{level * 100}%"
+        aria-label="Volume"
+        aria-valuetext="{Math.round(level * 100)}%"
+      />
+    </div>
+  {/if}
 
   {#if isActive}
     <!-- close: back to the two photos -->
@@ -279,3 +414,82 @@ preload six interviews.
     {/each}
   </div>
 </article>
+
+<style>
+  /* control bar: a shade behind it so the white controls read over any frame */
+  .controls {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent);
+  }
+  .controls input {
+    display: block;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    --track: 4px;
+  }
+  .controls input:hover,
+  .controls input:focus-visible,
+  .controls input:active {
+    --track: 6px;
+  }
+  .controls input:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+  .controls input::-webkit-slider-runnable-track {
+    height: var(--track);
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--progress),
+      rgb(255 255 255 / 0.45) var(--progress)
+    );
+    transition: height 0.15s ease-out;
+  }
+  .controls input::-moz-range-track {
+    height: var(--track);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.45);
+  }
+  .controls input::-moz-range-progress {
+    height: var(--track);
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .controls input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: calc((var(--track) - 14px) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+  .controls input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+  .controls button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -2px;
+  }
+  /* touch devices: no volume slider (iOS ignores it; the mute button works) */
+  @media (hover: none) {
+    .controls .volume {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .controls input::-webkit-slider-runnable-track {
+      transition: none;
+    }
+  }
+</style>
