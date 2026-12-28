@@ -13,26 +13,7 @@ here and the athlete data comes from src/data/athletes.js.
   import Dropcap from "./components/ArticleBody/_Dropcap.svelte";
   import Vignette from "./components/Vignette/Vignette.svelte";
   import AthleteIndex from "./components/Vignette/AthleteIndex.svelte";
-  import { athletes } from "./data/athletes.js";
-
-  // Story order, shared by the index nav and the bands so the two always
-  // match. Picked for the most color contrast between neighboring bands:
-  // every adjacent pair is warm next to cool or far apart in hue, so the
-  // close pairs (Reagan's green / Isley's teal, Jonathan's navy / Tenley's
-  // purple) never touch. The hero keeps the athletes.js order.
-  const STORY_ORDER = [
-    "Isley Ripperger",
-    "Maya Beumer",
-    "Reagan Rodberg",
-    "Tenley Updike",
-    "Kaydence Fjerstad",
-    "Jonathan Valvi",
-  ];
-  const storyAthletes = STORY_ORDER.map((name) => {
-    const athlete = athletes.find((a) => a.name === name);
-    if (!athlete) throw new Error(`STORY_ORDER: no athlete named ${name}`);
-    return athlete;
-  });
+  import { storyAthletes } from "./data/athletes.js";
 
   // Height of the sticky site header, so each colored rule can pin just
   // under it (0 if there's no header on the page)
@@ -64,7 +45,7 @@ here and the athlete data comes from src/data/athletes.js.
   <Grid additionalClasses="gap-y-5 pb-16 md:pb-24">
     <GridRow variant="inline" additionalClasses="gap-y-5">
           <Paragraph>
-Version 12.28.1030
+Version 12.28.110
       </Paragraph>
       <Paragraph>
         <Dropcap

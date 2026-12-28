@@ -195,3 +195,24 @@ export const athletes = [
     accent: "#5b4688",
   },
 ];
+
+// Story order, shared by the hero wall (left to right), the index nav and
+// the athlete bands, so all three always match. Picked for the most color
+// contrast between neighboring bands: every adjacent pair is warm next to
+// cool or far apart in hue, so the close pairs (Reagan's green / Isley's
+// teal, Jonathan's navy / Tenley's purple) never touch.
+const STORY_ORDER = [
+  "Isley Ripperger",
+  "Maya Beumer",
+  "Reagan Rodberg",
+  "Tenley Updike",
+  "Kaydence Fjerstad",
+  "Jonathan Valvi",
+];
+
+/** @type {Athlete[]} */
+export const storyAthletes = STORY_ORDER.map((name) => {
+  const athlete = athletes.find((a) => a.name === name);
+  if (!athlete) throw new Error(`STORY_ORDER: no athlete named ${name}`);
+  return athlete;
+});

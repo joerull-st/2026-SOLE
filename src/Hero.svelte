@@ -15,7 +15,7 @@ the dek block below it.
   import Grid from "./components/Grid/Grid.svelte";
   import GridRow from "./components/Grid/_GridRow.svelte";
   import HeroWall from "./components/Hero/HeroWall.svelte";
-  import { athletes } from "./data/athletes.js";
+  import { storyAthletes } from "./data/athletes.js";
 
   /**
    * @type {{
@@ -59,7 +59,7 @@ the dek block below it.
        Line breaks for the headline and dek are hand-set here.
        ============================================================ -->
   <HeroWall
-    {athletes}
+    athletes={storyAthletes}
     {sectionLabel}
     {headline}
     layout={HERO_LAYOUT}
@@ -81,8 +81,8 @@ the dek block below it.
       wide: [
         "Six Minnesota high school athletes",
         "share how their favorite pair of shoes",
-        "came to represent the people they love",
-        "and the dreams they chase.",
+        "came to represent the people they",
+        "love and the dreams they chase.",
       ],
       narrow: [
         "Six Minnesota high school",

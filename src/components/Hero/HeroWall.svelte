@@ -675,18 +675,23 @@ over "from the sole", both lines the same width.
   }
 
   /* 1250px+: not snapped to the photo columns like the lockup. The dek
-     column is 22vw (never under 260px) at the right inset, and the
-     headline fills what's left beside it, less the 64px gap, up to 120px.
+     column is 22vw at the right inset, never under 320px so the summary
+     always gets its four-line set (longest line ~294px). The headline
+     fills what's left beside it, less a 64px gap so it never crowds the
+     summary (divided by 8.1, a hair over its 8.03em), up to 128px: as big as it fits, so the space
+     between the eyebrow and the headline stays small. The cap keeps
+     eyebrow (30px) + 8px + headline line (0.88em) inside the four-line
+     summary block (154px), so the eyebrow stays level with its top.
      The dek block is taller than one line of headline, so it
      spans both rows (label, headline) and the label and headline sink
      to the bottom of the first row's extra space, keeping the date's
      baseline on the headline's (same 0.095em math as the lockup) */
   @media (min-width: 1250px) {
     .title.hed-oneline {
-      --dek-col: max(22vw, 260px);
+      --dek-col: max(22vw, 320px);
       --hed-size: min(
-        calc((100vw - 2 * var(--inset) - var(--dek-col) - 4rem) / 8.15),
-        7.5rem
+        calc((100vw - 2 * var(--inset) - var(--dek-col) - 4rem) / 8.1),
+        8rem
       );
       grid-template-rows: 1fr auto;
     }
@@ -704,7 +709,7 @@ over "from the sole", both lines the same width.
     }
   }
 
-  /* dek line sets: the longest `wide` line is ~313px at 17px and the
+  /* dek line sets: the longest `wide` line is ~294px at 17px and the
      longest `narrow` line ~244px, so switch on the column's own width */
   .dek-col {
     container-type: inline-size;
@@ -713,7 +718,7 @@ over "from the sole", both lines the same width.
     display: none;
   }
 
-  @container (min-width: 316px) {
+  @container (min-width: 297px) {
     .dek-wide {
       display: inline;
     }
