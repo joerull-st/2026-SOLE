@@ -44,9 +44,6 @@ here and the athlete data comes from src/data/athletes.js.
   <!-- intro text -->
   <Grid additionalClasses="gap-y-5 pb-16 md:pb-24">
     <GridRow variant="inline" additionalClasses="gap-y-5">
-          <Paragraph>
-Version 12.28.110
-      </Paragraph>
       <Paragraph>
         <Dropcap
           dropCapLines={4}

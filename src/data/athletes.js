@@ -102,9 +102,9 @@ export const athletes = [
         "later replaced the laces with breast cancer awareness\n" +
         "laces for her mom. Looking down reminded her who\n" +
         "she was playing for. She wore them during Byron’s\n" +
-        "memorable run to the state tournament, where the\n" +
-        "Bears finished third, and still keeps them because\n" +
-        "they bring back memories of that season.",
+        "memorable run to the 2023 state tournament, where\n" +
+        "the Bears finished third, and still keeps them\n" +
+        "because they bring back memories of that season.",
     ],
     video: interview("Kaydence"),
     // sampled from the portrait backdrop
@@ -146,7 +146,7 @@ export const athletes = [
     grade: "Senior",
     footwear: "Way of Wade “Sunshine\nState” basketball shoes",
     footwearDescription: [
-      "Isley was wearing her colorful Way of Wade shoes when she tore her ACL during Willmar’s home opener. What began as a painful reminder became a symbol of everything that followed: surgery, a physically and mentally draining recovery and the support she received along the way. The experience changed her perspective, teaching her to view sports as a gift rather than a chore.",
+      "Isley was wearing her colorful Way of Wade shoes when she tore her anterior cruciate ligament during Willmar’s home opener last season. What began as a painful reminder became a symbol of everything that followed: surgery, a physically and mentally draining recovery and the support she received along the way. The experience changed her perspective, teaching her to view sports as a gift rather than a chore.",
     ],
     video: interview("Isley"),
     // sampled from the portrait backdrop
