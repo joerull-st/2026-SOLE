@@ -27,6 +27,34 @@ here and the athlete data comes from src/data/athletes.js.
     observer.observe(header);
     return () => observer.disconnect();
   });
+
+  // The intro's black rule only shows once it has pinned under the header.
+  // On Arc the share buttons sit between the hero and this embed, so at rest
+  // the rule would float below them; the hero's own black edge reads as the
+  // line there instead. Hidden with opacity so the layout doesn't shift.
+  /** @type {HTMLDivElement | undefined} */
+  let introRule = $state();
+  let introRulePinned = $state(false);
+  $effect(() => {
+    if (!introRule) return;
+    const rule = introRule;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      introRulePinned = rule.getBoundingClientRect().top <= headerHeight + 1;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  });
 </script>
 
 <!-- ============================================================
@@ -35,11 +63,16 @@ here and the athlete data comes from src/data/athletes.js.
      athlete band's rule takes over.
      ============================================================ -->
 <section>
-  <!-- sticky black rule -->
-  <div class="sticky z-10 h-1 bg-black" style="top: {headerHeight}px"></div>
+  <!-- sticky black rule (shown only while pinned; see script) -->
+  <div
+    bind:this={introRule}
+    class="sticky z-10 h-1 bg-black {introRulePinned ? '' : 'opacity-0'}"
+    style="top: {headerHeight}px"
+  ></div>
 
-  <!-- space above the intro text (matches the space below it) -->
-  <div class="h-16 md:h-24" aria-hidden="true"></div>
+  <!-- space above the intro text. Tighter than the space below it because on
+       Arc the share buttons (plus ~16px gaps) already sit above this embed -->
+  <div class="h-8" aria-hidden="true"></div>
 
   <!-- intro text -->
   <Grid additionalClasses="gap-y-5 pb-16 md:pb-24">
